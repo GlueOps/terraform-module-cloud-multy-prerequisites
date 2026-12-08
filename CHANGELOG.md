@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.99.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.98.1...v0.99.0) (2026-12-08)
+
+
+### Features
+
+* **deps:** update dependency glueops/codespaces to v0.169.0 ([#777](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/777)) ([657cdb8](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/657cdb880a9ddeafa0c700cb545f4933d299ce98))
+* **deps:** update dependency glueops/platform-helm-chart-platform to v0.86.0 ([#773](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/773)) ([e7b94e1](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/e7b94e1685c87de38d1d2260e9c6327484dc5e66))
+
+
+### Dependencies
+
+* update dependency glueops/platform-crds to v0.1.8 ([#809](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/809)) ([975a26f](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/975a26fb6b6b16f155cadb9a5c63974b9e49fe02))
+
 ## [0.98.1](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.98.0...v0.98.1) (2026-11-19)
 
 
