@@ -105,5 +105,18 @@
         "/^modules/captain-cluster/generate-helm-values\\.tf$/"
       ]
     }
+  ],
+  "packageRules": [
+    {
+      "description": "Stand-ins under modules/captain-cluster/lockfiles may temporarily pin a module to an unreleased commit SHA. Renovate reads such a ref as a version and would propose an older release tag, so skip those until they're tags.",
+      "matchManagers": [
+        "terraform"
+      ],
+      "matchFileNames": [
+        "modules/captain-cluster/lockfiles/**"
+      ],
+      "matchCurrentValue": "/^[0-9a-f]{40}$/",
+      "enabled": false
+    }
   ]
 }

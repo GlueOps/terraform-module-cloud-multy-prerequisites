@@ -5,3 +5,4 @@
 *.tfplan
 crash.log
 crash.*.log
+!modules/captain-cluster/lockfiles/*/.terraform.lock.hcl

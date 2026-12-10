@@ -26,6 +26,8 @@ gh repo clone placeholder_github_owner/placeholder_repo_name
 ## Select a Cloud and Deploy K8s
 - [Deploy kubernetes (e.g. AWS/GCP/K3ds/Kubeadm/etc.)](https://glueops.getoutline.com/doc/k8s-cluster-setup-ZSRoUPqfM2)
 
+The `.terraform.lock.hcl` files in `terraform/kubernetes`, `terraform/vault/configuration` and `terraform/gluekube` pin provider versions and are managed by your tenant repository: every tenant apply overwrites them, so don't commit `tofu init -upgrade` changes. If a `git pull` refuses to overwrite an untracked local `.terraform.lock.hcl`, delete it and pull again. Keep the module versions in `terraform/kubernetes/main.tf` and `terraform/gluekube/main.tf` on the ones your tenant's release locks, or `tofu init` fails with a lock mismatch. The gluekube lock covers every GlueKube cloud, so `tofu init` there removes the providers your cloud doesn't use; don't commit that change either.
+
 <br /><br />
 
 ## Deploying GlueOps the Platform
