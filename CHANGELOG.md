@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.100.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.99.0...v0.100.0) (2026-12-10)
+
+
+### Features
+
+* **captain-cluster:** commit provider lock files to captain repos ([#813](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/813)) ([54e43e7](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/54e43e72cdc439a6eee8d3273141d3802a90b91d))
+* **deps:** update dependency glueops/codespaces to v0.171.0 ([#811](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/811)) ([d76b254](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/d76b254600cfe0c4636852caa31199a9e51e34af))
+
 ## [0.99.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.98.1...v0.99.0) (2026-12-08)
 
 
