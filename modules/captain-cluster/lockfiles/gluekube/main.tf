@@ -8,5 +8,5 @@ module "aws" {
 }
 
 module "proxmox" {
-  source = "git::https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox.git?ref=v0.8.0"
+  source = "git::https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox.git?ref=v0.11.0"
 }
