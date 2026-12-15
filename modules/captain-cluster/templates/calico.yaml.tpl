@@ -41,7 +41,7 @@ podLabels: {}
 tigeraOperator:
   image: tigera/operator
   version: ${tigera_operator_version}
-  registry: quay.io
+  registry: quay.repo.gpkg.io
 calicoctl:
-  image: docker.io/calico/ctl
+  image: dockerhub.repo.gpkg.io/calico/ctl
   tag: ${calico_ctl_version}
