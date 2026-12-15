@@ -70,6 +70,11 @@ variable "cluster_environments" {
       oidc_groups = list(string)
       policy_name = string
     }))
+    cluster_metadata = optional(object({
+      calico_network_calico_cidr           = string
+      network_service_cidr                 = optional(string)
+      calico_node_address_autodetection_v4 = optional(string)
+    }), null)
     argocd_rbac_policies = string
     provider_credentials = optional(map(any), null)
     waggle_credentials = optional(object({
@@ -83,6 +88,16 @@ variable "cluster_environments" {
   validation {
     condition     = length(var.cluster_environments) == 1
     error_message = "captain-cluster manages exactly one cluster environment — instantiate the module once per cluster (module \"cluster_<env>\") with a single-element list. Per-cluster version pinning depends on this."
+  }
+
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : env.kubeadm_cluster || env.cluster_metadata != null])
+    error_message = "cluster_metadata (with calico_network_calico_cidr) is required when kubeadm_cluster is false: it is used to generate calico.yaml in the captain repo."
+  }
+
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : !env.kubeadm_cluster || try(env.cluster_metadata.network_service_cidr != null, false)])
+    error_message = "cluster_metadata with calico_network_calico_cidr and network_service_cidr is required when kubeadm_cluster is true: it is passed to the gluekube tfvars as calico_config."
   }
 }
 

@@ -76,6 +76,16 @@ variable "autoglue_credentials_id" {
   description = "autoglue credentials_id"
 }
 
+variable "calico_config" {
+  description = "Calico network settings for kubeadm (GlueKube) clusters. When set, written to the generated tfvars as calico_config. null omits it."
+  type = object({
+    calico_network_calico_cidr           = string
+    network_service_cidr                 = optional(string)
+    calico_node_address_autodetection_v4 = optional(string)
+  })
+  default = null
+}
+
 variable "include_waggle_credentials" {
   description = "Whether to include waggle credentials in the generated files"
   type        = bool
@@ -116,6 +126,7 @@ output "gluekube_tfvars" {
     waggle_endpoint            = var.waggle_endpoint
     waggle_api_key             = var.waggle_api_key
     waggle_datacenter_id       = var.waggle_datacenter_id
+    calico_config              = var.calico_config
   })
   sensitive = true
 }
@@ -123,5 +134,6 @@ output "gluekube_tfvars" {
 output "gluekube_variables_tf" {
   value = templatefile("${path.module}/variables.tf.tpl", {
     include_waggle_credentials = var.include_waggle_credentials
+    include_calico_config      = var.calico_config != null
   })
 }

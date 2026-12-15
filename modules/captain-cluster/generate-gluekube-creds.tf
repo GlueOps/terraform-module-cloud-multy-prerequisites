@@ -19,4 +19,5 @@ module "generate_gluekube_creds" {
   autoglue_cluster_name      = "${each.value.environment_name}.${var.tenant.parent_zone_name}"
   autoglue_credentials_id    = var.tenant.autoglue_credential_route53_id
   provider_credentials       = each.value.provider_credentials
+  calico_config              = each.value.kubeadm_cluster ? each.value.cluster_metadata : null
 }
