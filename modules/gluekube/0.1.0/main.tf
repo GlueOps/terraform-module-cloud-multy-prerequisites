@@ -80,7 +80,6 @@ variable "calico_config" {
   description = "Calico network settings for kubeadm (GlueKube) clusters. When set, written to the generated tfvars as calico_config. null omits it."
   type = object({
     calico_network_calico_cidr           = string
-    network_service_cidr                 = optional(string)
     calico_node_address_autodetection_v4 = optional(string)
   })
   default = null
