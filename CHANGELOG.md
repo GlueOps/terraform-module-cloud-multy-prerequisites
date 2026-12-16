@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.101.1](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.101.0...v0.101.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* store captain lock files without a leading dot ([#829](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/829)) ([7b67116](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/7b67116f6522a2c48896ad66cb59fc427eb39cf4))
+
 ## [0.101.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.100.0...v0.101.0) (2026-12-16)
 
 
