@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.101.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.100.0...v0.101.0) (2026-12-16)
+
+
+### Features
+
+* **captain-cluster:** add cluster_metadata for calico network config ([#824](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/824)) ([c6ffa9c](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/c6ffa9c5e994960dd6e1e7e6427d59cddc4d6adc))
+
 ## [0.100.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.99.0...v0.100.0) (2026-12-10)
 
 
