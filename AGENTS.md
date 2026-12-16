@@ -7,6 +7,7 @@ OpenTofu modules that provision what a GlueOps tenant needs before deploying the
 - `modules/tenant-base/` — per-tenant resources (parent zone, shared buckets).
 - `modules/captain-cluster/` — per-cluster resources and every platform version pin (`platform-versions.tf`).
   - `captain-repo.tf` — the files written into the captain repo. These are multy-managed: every tenant apply overwrites them.
+  - `templates/version_manifest.tf` (copied by `captain-repo.tf` into each captain terraform folder) and `tenant-base/version-manifest.tf` call GlueOps/opentofu-module-version-manifest, which records resolved module and provider versions in state.
   - `lockfiles/<dir>/` — stand-in configs whose `terraform.lock.hcl` is copied into the captain's `terraform/<dir>` as `.terraform.lock.hcl`.
 - `modules/*/0.1.0/` — internal submodules (captain repo, README template, gluekube creds, ...).
 - `scripts/lock.sh` — regenerates the captain lock files.

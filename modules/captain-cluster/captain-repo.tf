@@ -1,6 +1,9 @@
 locals {
   # The generated vault main.tf uses the module source its committed lock file was built from.
   vault_configuration_source = regex("source = \"([^\"]+)\"", file("${path.module}/lockfiles/vault-configuration/main.tf"))[0]
+
+  # Written into each captain terraform folder so its state records the versions it applied.
+  version_manifest_tf = file("${path.module}/templates/version_manifest.tf")
 }
 
 module "captain_repository" {
@@ -29,6 +32,9 @@ module "captain_repository_files" {
     "terraform/kubernetes/.terraform.lock.hcl"          = file("${path.module}/lockfiles/kubernetes/terraform.lock.hcl")
     "terraform/vault/configuration/.terraform.lock.hcl" = file("${path.module}/lockfiles/vault-configuration/terraform.lock.hcl")
     "terraform/gluekube/.terraform.lock.hcl"            = file("${path.module}/lockfiles/gluekube/terraform.lock.hcl")
+    "terraform/kubernetes/version_manifest.tf"          = local.version_manifest_tf
+    "terraform/vault/configuration/version_manifest.tf" = local.version_manifest_tf
+    "terraform/gluekube/version_manifest.tf"            = local.version_manifest_tf
     "terraform/gluekube/.tfvars"                        = try(module.generate_gluekube_creds[each.value.environment_name].gluekube_tfvars, "")
     "terraform/gluekube/variables.tf"                   = try(module.generate_gluekube_creds[each.value.environment_name].gluekube_variables_tf, "")
     "VERSIONS/aws.yaml"                                 = module.tenant_cluster_versions[each.value.environment_name].tenant_cluster_versions
