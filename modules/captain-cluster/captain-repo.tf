@@ -16,7 +16,7 @@ module "captain_repository_files" {
   for_each        = local.environment_map
   source          = "../github-captain-repository-files/0.1.0"
   repository_name = module.captain_repository[each.key].repository_name
-  files_to_create = merge(each.value.kubeadm_cluster ? {} : {
+  files_to_create = merge(each.value.cluster_metadata.cloud != "eks" ? {} : {
     "calico.yaml" = templatefile("${path.module}/templates/calico.yaml.tpl", {
       calico_network_calico_cidr = each.value.cluster_metadata.calico_network_calico_cidr
       tigera_operator_version    = local.tigera_operator_version

@@ -19,5 +19,9 @@ module "generate_gluekube_creds" {
   autoglue_cluster_name      = "${each.value.environment_name}.${var.tenant.parent_zone_name}"
   autoglue_credentials_id    = var.tenant.autoglue_credential_route53_id
   provider_credentials       = each.value.provider_credentials
-  calico_config              = each.value.kubeadm_cluster ? each.value.cluster_metadata : null
+  # calico_node_address_autodetection_v4 is null except on Proxmox (validated), and null fields are left out of the tfvars.
+  calico_config = each.value.kubeadm_cluster ? {
+    calico_network_calico_cidr           = each.value.cluster_metadata.calico_network_calico_cidr
+    calico_node_address_autodetection_v4 = each.value.cluster_metadata.calico_node_address_autodetection_v4
+  } : null
 }
