@@ -26,9 +26,9 @@ module "captain_repository_files" {
     "argocd.yaml"                                       = module.argocd_helm_values[each.value.environment_name].helm_values
     "platform.yaml"                                     = module.glueops_platform_helm_values[each.value.environment_name].helm_values
     "README.md"                                         = module.tenant_readmes[each.value.environment_name].tenant_readme
-    "terraform/kubernetes/.terraform.lock.hcl"          = file("${path.module}/lockfiles/kubernetes/.terraform.lock.hcl")
-    "terraform/vault/configuration/.terraform.lock.hcl" = file("${path.module}/lockfiles/vault-configuration/.terraform.lock.hcl")
-    "terraform/gluekube/.terraform.lock.hcl"            = file("${path.module}/lockfiles/gluekube/.terraform.lock.hcl")
+    "terraform/kubernetes/.terraform.lock.hcl"          = file("${path.module}/lockfiles/kubernetes/terraform.lock.hcl")
+    "terraform/vault/configuration/.terraform.lock.hcl" = file("${path.module}/lockfiles/vault-configuration/terraform.lock.hcl")
+    "terraform/gluekube/.terraform.lock.hcl"            = file("${path.module}/lockfiles/gluekube/terraform.lock.hcl")
     "terraform/gluekube/.tfvars"                        = try(module.generate_gluekube_creds[each.value.environment_name].gluekube_tfvars, "")
     "terraform/gluekube/variables.tf"                   = try(module.generate_gluekube_creds[each.value.environment_name].gluekube_variables_tf, "")
     "VERSIONS/aws.yaml"                                 = module.tenant_cluster_versions[each.value.environment_name].tenant_cluster_versions

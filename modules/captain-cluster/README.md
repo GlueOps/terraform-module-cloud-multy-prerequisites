@@ -21,7 +21,7 @@ configuration — empty default configs are auto-created for them.
 
 ## Captain lock files
 
-The captain repository gets a `.terraform.lock.hcl` in `terraform/kubernetes`, `terraform/vault/configuration` and `terraform/gluekube`, copied from `lockfiles/<dir>/`. Each `lockfiles/<dir>/main.tf` is a stand-in that calls the module the captain uses (gluekube calls all three GlueKube modules), so its lock covers every provider that module needs; the generated vault `main.tf` reuses the vault stand-in's source. Bump a stand-in's module ref and `provider-lock.yml` pushes the regenerated lock to the PR (local command in `AGENTS.md`).
+The captain repository gets a `.terraform.lock.hcl` in `terraform/kubernetes`, `terraform/vault/configuration` and `terraform/gluekube`, copied from `lockfiles/<dir>/terraform.lock.hcl` (stored without the leading dot, because `tofu init` drops dot files from the copies it makes when a tenant calls this repo more than once with the same ref). Each `lockfiles/<dir>/main.tf` is a stand-in that calls the module the captain uses (gluekube calls all three GlueKube modules), so its lock covers every provider that module needs; the generated vault `main.tf` reuses the vault stand-in's source. Bump a stand-in's module ref and `provider-lock.yml` pushes the regenerated lock to the PR (local command in `AGENTS.md`).
 
 ## Removing a cluster
 
