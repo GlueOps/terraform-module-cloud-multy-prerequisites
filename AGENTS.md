@@ -7,7 +7,7 @@ OpenTofu modules that provision what a GlueOps tenant needs before deploying the
 - `modules/tenant-base/` — per-tenant resources (parent zone, shared buckets).
 - `modules/captain-cluster/` — per-cluster resources and every platform version pin (`platform-versions.tf`).
   - `captain-repo.tf` — the files written into the captain repo. These are multy-managed: every tenant apply overwrites them.
-  - `lockfiles/<dir>/` — stand-in configs whose `.terraform.lock.hcl` is copied into the captain's `terraform/<dir>`.
+  - `lockfiles/<dir>/` — stand-in configs whose `terraform.lock.hcl` is copied into the captain's `terraform/<dir>` as `.terraform.lock.hcl`.
 - `modules/*/0.1.0/` — internal submodules (captain repo, README template, gluekube creds, ...).
 - `scripts/lock.sh` — regenerates the captain lock files.
 - `docs/` — migration guide and its helper scripts.
@@ -37,3 +37,4 @@ Everything runs in Docker. There is no unit-test suite; changes are verified wit
 - Locks cover linux/darwin/windows on amd64, arm64 and 386, plus linux_arm (the platforms every locked provider publishes).
 - Lock regeneration runs on every PR push and commits back to the PR (not a check-only job). Renovate PRs carry `[skip ci]`, so it runs once a maintainer pushes a commit.
 - The gluekube lock is written to every captain, including EKS-only ones, like the other gluekube files.
+- The stand-in lock files are committed as `terraform.lock.hcl`, without the leading dot. A tenant calls this repo several times with the same `?ref=` (every cluster, plus tenant-base); `tofu init` downloads it once and copies that download for the other calls, and the copy skips dot files, so `file()` on a `.terraform.lock.hcl` fails in every module but the first. `scripts/lock.sh` copies each one to `.terraform.lock.hcl` for tofu and moves it back. Don't have `file()` read any dot file in this repo.

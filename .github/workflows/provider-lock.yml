@@ -30,10 +30,9 @@ jobs:
       with:
         name: locks
         path: |
-          modules/captain-cluster/lockfiles/kubernetes/.terraform.lock.hcl
-          modules/captain-cluster/lockfiles/vault-configuration/.terraform.lock.hcl
-          modules/captain-cluster/lockfiles/gluekube/.terraform.lock.hcl
-        include-hidden-files: true
+          modules/captain-cluster/lockfiles/kubernetes/terraform.lock.hcl
+          modules/captain-cluster/lockfiles/vault-configuration/terraform.lock.hcl
+          modules/captain-cluster/lockfiles/gluekube/terraform.lock.hcl
         if-no-files-found: error
 
   push:
@@ -67,9 +66,9 @@ jobs:
         # Copy only the lock files out of the artifact, never anything else it might contain.
         # rm first: the PR could commit a lock as a symlink (e.g. to .git/config) for cp to write through.
         for d in kubernetes vault-configuration gluekube; do
-          f="modules/captain-cluster/lockfiles/$d/.terraform.lock.hcl"
+          f="modules/captain-cluster/lockfiles/$d/terraform.lock.hcl"
           rm -f "$f"
-          cp "${RUNNER_TEMP}/locks/$d/.terraform.lock.hcl" "$f"
+          cp "${RUNNER_TEMP}/locks/$d/terraform.lock.hcl" "$f"
           git add "$f"
         done
         if git diff --cached --quiet; then
