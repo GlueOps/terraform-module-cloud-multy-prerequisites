@@ -73,3 +73,15 @@ variable "waggle_datacenter_id" {
   type        = string
 }
 %{ endif ~}
+%{ if include_calico_config ~}
+
+variable "calico_config" {
+  description = "Calico network settings for this cluster (multy-managed)"
+  type = object({
+    calico_network_calico_cidr = string
+%{ if include_node_address_autodetection ~}
+    calico_node_address_autodetection_v4 = string
+%{ endif ~}
+  })
+}
+%{ endif ~}

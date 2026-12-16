@@ -70,6 +70,11 @@ variable "cluster_environments" {
       oidc_groups = list(string)
       policy_name = string
     }))
+    cluster_metadata = optional(object({
+      cloud                                = string           # kubeadm_cluster = false: "eks" or "k3d"; kubeadm_cluster = true: "aws", "hetzner" or "proxmox"
+      calico_network_calico_cidr           = optional(string) # required unless cloud = "k3d"
+      calico_node_address_autodetection_v4 = optional(string) # proxmox only, and required there
+    }), null)
     argocd_rbac_policies = string
     provider_credentials = optional(map(any), null)
     waggle_credentials = optional(object({
@@ -83,6 +88,29 @@ variable "cluster_environments" {
   validation {
     condition     = length(var.cluster_environments) == 1
     error_message = "captain-cluster manages exactly one cluster environment — instantiate the module once per cluster (module \"cluster_<env>\") with a single-element list. Per-cluster version pinning depends on this."
+  }
+
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : env.cluster_metadata != null])
+    error_message = "cluster_metadata is required: it sets the cloud and the Calico settings (calico.yaml for EKS, calico_config in terraform/gluekube/.tfvars for kubeadm clusters)."
+  }
+
+  validation {
+    condition = alltrue([for env in var.cluster_environments : env.cluster_metadata == null || contains(
+      env.kubeadm_cluster ? ["aws", "hetzner", "proxmox"] : ["eks", "k3d"],
+      env.cluster_metadata.cloud
+    )])
+    error_message = "cluster_metadata.cloud must be \"eks\" or \"k3d\" when kubeadm_cluster is false, and \"aws\", \"hetzner\" or \"proxmox\" when kubeadm_cluster is true."
+  }
+
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : env.cluster_metadata == null || env.cluster_metadata.cloud == "k3d" || env.cluster_metadata.calico_network_calico_cidr != null])
+    error_message = "cluster_metadata.calico_network_calico_cidr is required for every cloud except k3d."
+  }
+
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : env.cluster_metadata == null || (env.cluster_metadata.cloud == "proxmox") == (env.cluster_metadata.calico_node_address_autodetection_v4 != null)])
+    error_message = "cluster_metadata.calico_node_address_autodetection_v4 is required when cloud is \"proxmox\" and not accepted for any other cloud."
   }
 }
 

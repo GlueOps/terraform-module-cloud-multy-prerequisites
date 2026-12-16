@@ -18,3 +18,7 @@ waggle_endpoint = "${waggle_endpoint}"
 waggle_api_key = "${waggle_api_key}"
 waggle_datacenter_id = "${waggle_datacenter_id}"
 %{ endif ~}
+%{ if calico_config != null ~}
+
+calico_config = ${jsonencode(calico_config)}
+%{ endif ~}
