@@ -4,7 +4,7 @@ module "hetznercloud" {
 }
 
 module "aws" {
-  source = "git::https://github.com/GlueOps/opentofu-module-GlueKube-AWS.git?ref=v0.7.0"
+  source = "git::https://github.com/GlueOps/opentofu-module-GlueKube-AWS.git?ref=v0.7.1"
 }
 
 module "proxmox" {
