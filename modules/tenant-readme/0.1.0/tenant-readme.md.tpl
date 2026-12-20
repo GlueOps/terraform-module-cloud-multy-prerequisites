@@ -32,6 +32,20 @@ The `version_manifest.tf` file in each of those folders is managed by your tenan
 
 <br /><br />
 
+## Upgrading from GitHub Actions (GlueKube clusters)
+
+GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`
+and pick `all`, `crds`, `argocd` or `platform`. It installs the versions pinned in `VERSIONS/glueops.yaml`.
+
+* If anything would change, the run opens an issue that lists it. Whoever started the run comments `approve` or `deny` there
+  within 60 minutes. Nothing changes on the cluster before that.
+* The run's summary says what was upgraded. If it fails, fix the cause and start a new run: finished components are skipped.
+* Wait for a running tenant apply to finish first: it writes the pins and values one file at a time.
+* It needs the repository secret `AUTOGLUE_API_KEY` (an AutoGlue API key that can see this cluster's organization).
+* For a first install, use the steps below.
+
+<br /><br />
+
 ## Deploying GlueOps the Platform
 
 All platform components are installed from this repository with `captain_utils`, the menu-driven tool

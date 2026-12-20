@@ -1,0 +1,67 @@
+# Managed by multy (modules/captain-cluster/templates): edits here are overwritten by the next tenant apply.
+name: Captain upgrade
+
+run-name: Upgrade ${{ inputs.component }} (by ${{ github.triggering_actor }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: What to upgrade, to the versions pinned in VERSIONS/glueops.yaml
+        type: choice
+        options: [all, crds, argocd, platform]
+        default: all
+
+permissions:
+  contents: read
+  issues: write # the approval issue
+
+concurrency:
+  group: captain-upgrade
+  cancel-in-progress: false
+
+jobs:
+  # One job on purpose: with a separate approval job, "Re-run failed jobs" would reuse an old approval.
+  upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      COMPONENT: ${{ inputs.component }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+        with:
+          persist-credentials: false
+
+      - name: Compare the cluster with the pins
+        id: plan
+        timeout-minutes: 20
+        env:
+          AUTOGLUE_API_KEY: ${{ secrets.AUTOGLUE_API_KEY }}
+        run: exec bash .github/scripts/captain-upgrade.sh plan
+
+      ## IMPORTANT
+      ## DO NOT REMOVE THIS STEP: every upgrade must be approved.
+      - name: Approve or deny the upgrade
+        id: approve
+        if: steps.plan.outputs.changed == 'true'
+        timeout-minutes: 60
+        uses: GlueOps/github-actions-opentofu-continuous-delivery/vendored/manual-approval@f77db6210b99a916ea1c16aa14722a3e96fe20e4 # trstringer/manual-approval v1.12.0, digest-pinned
+        with:
+          secret: ${{ github.token }}
+          approvers: ${{ github.triggering_actor }}
+          minimum-approvals: 1
+          issue-title: ${{ steps.plan.outputs.title }}
+          issue-body-file-path: .captain-upgrade-approval.md
+          exclude-workflow-initiator-as-approver: false
+
+      - name: Not approved
+        if: failure() && steps.approve.outcome == 'failure'
+        run: echo "Not approved (denied, no answer within 60 minutes, or the approval step itself failed, see its log). Nothing was changed." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upgrade
+        if: steps.plan.outputs.changed == 'true' && steps.approve.outcome == 'success'
+        timeout-minutes: 60
+        env:
+          AUTOGLUE_API_KEY: ${{ secrets.AUTOGLUE_API_KEY }}
+        run: exec bash .github/scripts/captain-upgrade.sh upgrade
