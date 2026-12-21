@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   captain-upgrade:
-    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@60c8766ab072e7ce176599b4097e43640a4597c9 # feat/reusable-workflow (pilot; pin a release before merging)
+    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@a6a92f4a420d35018fbbdad6e88cdce1a84bbe42 # v1.0.0
     with:
       mode: ${{ inputs.mode }}
       component: ${{ inputs.component }}
