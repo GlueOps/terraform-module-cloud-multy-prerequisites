@@ -26,9 +26,8 @@ module "captain_repository_files" {
       calico_ctl_version         = local.calico_ctl_version
     })
     }, !each.value.kubeadm_cluster ? {} : {
-    # file(), not templatefile(): both are full of ${{ }} and ${ }. They work out the cluster from the repository name.
+    # file(), not templatefile(): the workflow is full of ${{ }}.
     ".github/workflows/captain-upgrade.yml" = file("${path.module}/templates/captain-upgrade.yml")
-    ".github/scripts/captain-upgrade.sh"    = file("${path.module}/templates/captain-upgrade.sh")
     }, {
     "argocd.yaml"                                       = module.argocd_helm_values[each.value.environment_name].helm_values
     "platform.yaml"                                     = module.glueops_platform_helm_values[each.value.environment_name].helm_values

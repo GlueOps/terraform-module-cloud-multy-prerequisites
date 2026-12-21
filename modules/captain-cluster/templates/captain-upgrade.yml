@@ -1,18 +1,17 @@
 # Managed by multy (modules/captain-cluster/templates): edits here are overwritten by the next tenant apply.
+# A copy of examples/captain-upgrade.yml in GlueOps/github-actions-captain-upgrade, pinned to a commit of that repo.
 name: Captain upgrade
-
-run-name: ${{ inputs.mode == 'upgrade' && 'Upgrade' || 'Diff' }} ${{ inputs.component }} (by ${{ github.triggering_actor }})
+run-name: ${{ inputs.mode }} ${{ inputs.component }} (by ${{ github.triggering_actor }})
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: diff only compares the cluster with the pins. upgrade also installs them, after an approval.
         type: choice
         options: [diff, upgrade]
         default: diff
       component:
-        description: What to compare or upgrade, against the versions pinned in VERSIONS/glueops.yaml
+        description: upgrade needs one component, not all
         type: choice
         options: [all, crds, argocd, platform]
         default: all
@@ -21,54 +20,13 @@ permissions:
   contents: read
   issues: write # the approval issue
 
-concurrency:
-  # One group per mode: otherwise a queued diff would replace a queued upgrade (GitHub keeps one pending run per group).
-  group: captain-upgrade-${{ inputs.mode }}
-  cancel-in-progress: false
-
 jobs:
-  # One job on purpose: with a separate approval job, "Re-run failed jobs" would reuse an old approval.
-  upgrade:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    env:
-      MODE: ${{ inputs.mode }}
-      COMPONENT: ${{ inputs.component }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
-        with:
-          persist-credentials: false
-
-      - name: Compare the cluster with the pins
-        id: plan
-        timeout-minutes: 20
-        env:
-          AUTOGLUE_API_KEY: ${{ secrets.AUTOGLUE_API_KEY }}
-        run: exec bash .github/scripts/captain-upgrade.sh plan
-
-      ## IMPORTANT
-      ## DO NOT REMOVE THIS STEP: every upgrade must be approved.
-      - name: Approve or deny the upgrade
-        id: approve
-        if: inputs.mode == 'upgrade' && steps.plan.outputs.changed == 'true'
-        timeout-minutes: 60
-        uses: GlueOps/github-actions-opentofu-continuous-delivery/vendored/manual-approval@f77db6210b99a916ea1c16aa14722a3e96fe20e4 # trstringer/manual-approval v1.12.0, digest-pinned
-        with:
-          secret: ${{ github.token }}
-          approvers: ${{ github.triggering_actor }}
-          minimum-approvals: 1
-          issue-title: ${{ steps.plan.outputs.title }}
-          issue-body-file-path: .captain-upgrade-approval.md
-          exclude-workflow-initiator-as-approver: false
-
-      - name: Not approved
-        if: failure() && steps.approve.outcome == 'failure'
-        run: echo "Not approved (denied, no answer within 60 minutes, or the approval step itself failed, see its log). Nothing was changed." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upgrade
-        if: inputs.mode == 'upgrade' && steps.plan.outputs.changed == 'true' && steps.approve.outcome == 'success'
-        timeout-minutes: 60
-        env:
-          AUTOGLUE_API_KEY: ${{ secrets.AUTOGLUE_API_KEY }}
-        run: exec bash .github/scripts/captain-upgrade.sh upgrade
+  captain-upgrade:
+    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@e6007ae2e535dad086421595284cb34537b09a98 # feat/reusable-workflow (pilot; pin a release before merging)
+    with:
+      mode: ${{ inputs.mode }}
+      component: ${{ inputs.component }}
+      cluster-type: gluekube
+      autoglue-endpoint: ${{ vars.AUTOGLUE_ENDPOINT }}
+    secrets:
+      autoglue-api-key: ${{ secrets.AUTOGLUE_API_KEY }}

@@ -34,12 +34,14 @@ The module needs no provider, so the lock files don't change. The file is
 
 ## Captain upgrade workflow
 
-kubeadm (GlueKube) captains also get `.github/workflows/captain-upgrade.yml` and
-`.github/scripts/captain-upgrade.sh`, copied as they are from `templates/`. Started by hand
-in the captain repo, it compares the CRDs, Argo CD and the platform with the pins in
-`VERSIONS/glueops.yaml` (mode `diff`, the default) or upgrades them after an approval
-in an issue (mode `upgrade`). Set the `AUTOGLUE_API_KEY`
-repository secret by hand in each captain repo before the first run.
+kubeadm (GlueKube) captains also get `.github/workflows/captain-upgrade.yml`, copied as it is
+from `templates/`. It calls the reusable workflow in
+[GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade),
+pinned by commit SHA; that repo's README describes the modes and inputs. Started by hand in the
+captain repo, it compares the CRDs, Argo CD and the platform with the pins in
+`VERSIONS/glueops.yaml` (mode `diff`, the default) or upgrades one of them after an approval in
+an issue (mode `upgrade`). It needs the `AUTOGLUE_API_KEY` secret and the `AUTOGLUE_ENDPOINT`
+variable, both set by hand in the captain org.
 
 ## Removing a cluster
 

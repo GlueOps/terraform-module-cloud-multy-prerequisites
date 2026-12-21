@@ -34,16 +34,18 @@ The `version_manifest.tf` file in each of those folders is managed by your tenan
 
 ## Upgrading from GitHub Actions (GlueKube clusters)
 
-GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`
-and pick `all`, `crds`, `argocd` or `platform`. It compares the cluster with the versions pinned in `VERSIONS/glueops.yaml`.
+GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`.
+It compares the cluster with the versions pinned in `VERSIONS/glueops.yaml`. The workflow comes from
+[GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade); its README has the details.
 
-* The mode is `diff` by default: the run's summary lists what an upgrade would change, and nothing is installed.
-  The full diff can contain credentials, so it isn't shown; the summary gives the `captain-utils` commands to read it from a CDE.
-* With mode `upgrade`, if anything would change, the run opens an issue that lists it. Whoever started the run comments `approve` or `deny` there
-  within 60 minutes. Nothing changes on the cluster before that.
-* The run's summary says what was upgraded. If it fails, fix the cause and start a new run: finished components are skipped.
+* The mode is `diff` by default: the run log shows what an upgrade of `all` (or the chosen component) would change, and
+  nothing is installed. The diff can contain credentials from the Helm values, so keep the captain repository private.
+* With mode `upgrade`, pick one component: `crds`, `argocd` or `platform`. The run shows its diff and opens an issue; whoever
+  started the run comments `approve` or `deny` there within 60 minutes. Nothing changes on the cluster before that.
+* If an upgrade fails or is cancelled, fix the cause and run it again.
 * Wait for a running tenant apply to finish first: it writes the pins and values one file at a time.
-* It needs the repository secret `AUTOGLUE_API_KEY` (an AutoGlue API key that can see this cluster's organization).
+* It needs the `AUTOGLUE_API_KEY` secret (an AutoGlue API key that can see this cluster's organization) and the
+  `AUTOGLUE_ENDPOINT` variable (the AutoGlue API URL), set in the captain organization or repository.
 * For a first install, use the steps below.
 
 <br /><br />

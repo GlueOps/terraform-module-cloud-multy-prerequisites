@@ -113,16 +113,6 @@
   ],
   "packageRules": [
     {
-      "description": "The captain upgrade workflow must use the same manual-approval ref as the OpenTofu CD action itself, so it is bumped by hand.",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchPackageNames": [
-        "GlueOps/github-actions-opentofu-continuous-delivery"
-      ],
-      "enabled": false
-    },
-    {
       "description": "Stand-ins under modules/captain-cluster/lockfiles may temporarily pin a module to an unreleased commit SHA. Renovate reads such a ref as a version and would propose an older release tag, so skip those until they're tags.",
       "matchManagers": [
         "terraform"
