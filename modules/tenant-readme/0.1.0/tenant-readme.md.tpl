@@ -37,7 +37,7 @@ The `version_manifest.tf` file in each of those folders is managed by your tenan
 GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`.
 It compares the cluster with the versions pinned in `VERSIONS/glueops.yaml`. The workflow comes from
 [GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade). Before your first
-upgrade, and after a failed or cancelled one, read "What to know" in its README.
+upgrade, and after a failed or cancelled one, read [What to know](https://github.com/GlueOps/github-actions-captain-upgrade#what-to-know) in its README.
 
 * The mode is `diff` by default: the run log shows what an upgrade of `all` (or the chosen component) would change, and
   nothing is installed. The diff can contain credentials from the Helm values, so keep the captain repository private.

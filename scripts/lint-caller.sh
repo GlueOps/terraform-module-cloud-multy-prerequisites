@@ -17,12 +17,12 @@ ref=$(sed -n "s#.*uses: $uses@\([0-9a-f]\{40\}\) .*#\1#p" "$t")
 # Under the repo, not /tmp: a Docker daemon on the host (devcontainers) only sees paths that exist there too.
 d=$(mktemp -d "$PWD/.lint-caller.XXXXXX")
 trap 'rm -rf "$d"' EXIT
-chmod 755 "$d" # the actionlint image runs as a non-root user
 mkdir -p "$d/.github/workflows" "$d/.git" # actionlint finds the project by its .git
 raw=https://raw.githubusercontent.com/$repo/$ref
 curl -fsSL -o "$d/.github/workflows/captain-upgrade.yml" "$raw/.github/workflows/captain-upgrade.yml"
 curl -fsSL -o "$d/example.yml" "$raw/examples/captain-upgrade.yml"
 sed "s#uses: $uses@$ref.*#uses: ./.github/workflows/captain-upgrade.yml#" "$t" >"$d/.github/workflows/caller.yml"
+chmod -R a+rX "$d" # the actionlint image runs as a non-root user
 
 docker run --rm -v "$d:/w" -w /w "$actionlint"
 
