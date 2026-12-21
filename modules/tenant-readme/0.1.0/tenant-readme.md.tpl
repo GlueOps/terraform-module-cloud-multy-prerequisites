@@ -38,10 +38,10 @@ GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> *
 It compares the cluster with the versions pinned in `VERSIONS/glueops.yaml`. The workflow comes from
 [GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade); its README has the details.
 
-* The mode is `diff` by default: the run log shows what an upgrade of `all` (or the chosen component) would change, and
+* The mode is `diff` by default: the run log and its `captain-diff.txt` artifact show what an upgrade of `all` (or the chosen component) would change, and
   nothing is installed. The diff can contain credentials from the Helm values, so keep the captain repository private.
 * With mode `upgrade`, pick one component: `crds`, `argocd` or `platform`. The run shows its diff and opens an issue; whoever
-  started the run comments `approve` or `deny` there within 60 minutes. Nothing changes on the cluster before that.
+  started the run comments `approve` or `deny` there within 15 minutes. Nothing changes on the cluster before that.
 * If an upgrade fails or is cancelled, fix the cause and run it again.
 * Wait for a running tenant apply to finish first: it writes the pins and values one file at a time.
 * It needs the `AUTOGLUE_API_KEY` secret (an AutoGlue API key that can see this cluster's organization) and the
