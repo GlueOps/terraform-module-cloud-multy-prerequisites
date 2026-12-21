@@ -34,7 +34,7 @@ The `version_manifest.tf` file in each of those folders is managed by your tenan
 
 ## Upgrading from GitHub Actions (GlueKube clusters)
 
-GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`.
+GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`, and pick `gluekube` as the cluster type.
 It compares the cluster with the versions pinned in `VERSIONS/glueops.yaml`. The workflow comes from
 [GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade). Before your first
 upgrade, and after a failed or cancelled one, read [What to know](https://github.com/GlueOps/github-actions-captain-upgrade#what-to-know) in its README.
