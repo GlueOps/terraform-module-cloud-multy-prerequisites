@@ -4,12 +4,13 @@ on:
     paths:
       - modules/captain-cluster/templates/captain-upgrade.yml
       - .github/workflows/captain-upgrade-caller.yml
+      - scripts/lint-caller.sh
 
 permissions:
   contents: read
 
 jobs:
-  # A pin bump must not break the caller: lint it against the workflow at the pinned commit.
+  # A pin bump must not break the caller: check it against the workflow at the pinned commit.
   lint:
     runs-on: ubuntu-24.04
     steps:
@@ -18,17 +19,4 @@ jobs:
         persist-credentials: false
 
     - name: Lint the caller against the workflow it pins
-      run: |
-        t=modules/captain-cluster/templates/captain-upgrade.yml
-        uses=GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml
-        ref=$(sed -n "s#.*uses: $uses@\([0-9a-f]\{40\}\) .*#\1#p" "$t")
-        [ -n "$ref" ] || { echo "::error::$t has no commit SHA pin for $uses"; exit 1; }
-        d=$(mktemp -d "$RUNNER_TEMP/caller.XXXXXX") && chmod 755 "$d"
-        mkdir -p "$d/.github/workflows" "$d/.git" # actionlint finds the project by its .git
-        curl -fsSL -o "$d/.github/workflows/captain-upgrade.yml" \
-          "https://raw.githubusercontent.com/GlueOps/github-actions-captain-upgrade/$ref/.github/workflows/captain-upgrade.yml"
-        sed "s#uses: $uses@$ref.*#uses: ./.github/workflows/captain-upgrade.yml#" "$t" >"$d/.github/workflows/caller.yml"
-        docker run --rm -v "$d:/w" -w /w rhysd/actionlint@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 # 1.7.7
-        job=$(yq -o json -I0 '.jobs.captain-upgrade.permissions' "$d/.github/workflows/captain-upgrade.yml")
-        caller=$(yq -o json -I0 '.permissions' "$t")
-        [ "$job" = "$caller" ] || { echo "::error::$t grants $caller; the workflow's job asks for $job"; exit 1; }
+      run: scripts/lint-caller.sh
