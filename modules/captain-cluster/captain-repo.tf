@@ -25,6 +25,9 @@ module "captain_repository_files" {
       tigera_operator_version    = local.tigera_operator_version
       calico_ctl_version         = local.calico_ctl_version
     })
+    }, !each.value.kubeadm_cluster ? {} : {
+    # file(), not templatefile(): the workflow is full of ${{ }}.
+    ".github/workflows/captain-upgrade.yml" = file("${path.module}/templates/captain-upgrade.yml")
     }, {
     "argocd.yaml"                                       = module.argocd_helm_values[each.value.environment_name].helm_values
     "platform.yaml"                                     = module.glueops_platform_helm_values[each.value.environment_name].helm_values
