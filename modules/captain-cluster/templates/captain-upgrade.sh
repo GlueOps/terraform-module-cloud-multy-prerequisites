@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Managed by multy (modules/captain-cluster/templates): edits here are overwritten by the next tenant apply.
-# Steps of .github/workflows/captain-upgrade.yml: captain-upgrade.sh plan|upgrade
+# Steps of .github/workflows/captain-upgrade.yml: captain-upgrade.sh plan|upgrade (MODE=diff stops after plan)
 #
 # Never print a full diff: it contains credentials from the values of Argo CD Applications.
 set -euo pipefail
@@ -11,7 +11,7 @@ if [ -z "${IN_CODESPACES_IMAGE:-}" ]; then
   version=$(grep -A1 'name: codespace_version' VERSIONS/glueops.yaml | sed -n 's/^ *version: *//p')
   exec docker run --rm --init --entrypoint bash \
     -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -v "$RUNNER_TEMP:$RUNNER_TEMP" -w "$GITHUB_WORKSPACE" \
-    -e IN_CODESPACES_IMAGE=1 -e HOME=/home/vscode -e RUNNER_TEMP -e COMPONENT -e AUTOGLUE_API_KEY -e GH_TOKEN \
+    -e IN_CODESPACES_IMAGE=1 -e HOME=/home/vscode -e RUNNER_TEMP -e MODE -e COMPONENT -e AUTOGLUE_API_KEY -e GH_TOKEN \
     -e GITHUB_OUTPUT -e GITHUB_STEP_SUMMARY -e GITHUB_REF -e GITHUB_REF_NAME -e GITHUB_REPOSITORY \
     -e GITHUB_REPOSITORY_OWNER -e GITHUB_SERVER_URL -e GITHUB_SHA -e GITHUB_TRIGGERING_ACTOR \
     "ghcr.io/glueops/codespaces:$version" "$0" "$@"
@@ -78,6 +78,11 @@ pin() {
   echo "$v"
 }
 
+# A check that only matters for an upgrade: a diff lists it and goes on comparing.
+upgrade_blocker() {
+  if [ "$MODE" = diff ]; then echo "- $*" >>"$WORK/blockers.md"; else die "$* Nothing was changed."; fi
+}
+
 selected() { [ "$COMPONENT" = all ] || [ "$COMPONENT" = "$1" ]; }
 needed() { grep -qx "$1" "$WORK/needed"; }
 older_than() { [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]; }
@@ -97,6 +102,7 @@ compare() {
   : >"$WORK/table.md"
   : >"$WORK/objects.md"
   : >"$WORK/fingerprint"
+  : >"$WORK/blockers.md"
 
   # Exit code 1 is drift, anything higher is a failure.
   captain-utils crds check --version "$CRDS" -o json </dev/null >"$WORK/crds.json" 2>"$WORK/crds.log" || rc=$?
@@ -111,7 +117,7 @@ compare() {
     fi
     jq -cS . "$WORK/crds.json" >>"$WORK/fingerprint"
   elif [ $rc = 1 ]; then
-    die "The CRDs on the cluster don't match $CRDS. Nothing was changed. Run this workflow with crds or all first."
+    upgrade_blocker "The CRDs on the cluster don't match $CRDS. Run this workflow with crds or all first."
   fi
 
   for c in argocd platform; do
@@ -148,8 +154,8 @@ compare() {
 
   if needed argocd; then
     installed=$(helm get metadata glueops-platform -n "$NAMESPACE" -o json | jq -r '.version | ltrimstr("v")') || installed=0
-    older_than "$installed" 0.79.0 &&
-      die "Argo CD needs platform v0.79.0 or later on the cluster first, or its URL answers 404. Nothing was changed. Run this workflow with crds, then platform, wait for the glueops-core-traefik-crds-and-middleware Application to sync, then run all."
+    ! older_than "$installed" 0.79.0 ||
+      upgrade_blocker "Argo CD needs platform v0.79.0 or later on the cluster first, or its URL answers 404. Run this workflow with crds, then platform, wait for the glueops-core-traefik-crds-and-middleware Application to sync, then run all."
   fi
   return 0
 }
@@ -160,6 +166,12 @@ read_pins() {
   PLATFORM=$(pin glueops_platform_helm_chart_version)
 }
 
+blockers() {
+  [ -s "$WORK/blockers.md" ] || return 0
+  printf '\n**An upgrade would stop here:**\n\n'
+  cat "$WORK/blockers.md"
+}
+
 table() {
   printf '\n| Component | %s |\n|---|%s|\n' "$1" "$2"
   cat "$3"
@@ -167,6 +179,7 @@ table() {
 
 plan() {
   local max=200 total names
+  case ${MODE:-} in diff | upgrade) ;; *) die "Unknown mode '${MODE:-}': use diff or upgrade. Nothing was changed." ;; esac
   check_pins_are_current
   read_pins
   connect
@@ -176,16 +189,20 @@ plan() {
     echo "changed=false" >>"$GITHUB_OUTPUT"
     summary "**Nothing to do.** These already match their pins on $FQDN:"
     summary "$(table 'Installed | Pinned | Change' '---|---|---' "$WORK/table.md")"
+    summary "$(blockers)"
     return
   fi
 
-  # Kept to compare against after the approval.
-  cp "$WORK/fingerprint" "$APPROVED/fingerprint"
   names=$(paste -sd, "$WORK/needed" | sed 's/,/, /g')
   total=$(wc -l <"$WORK/objects.md")
   {
-    echo "Upgrade **$FQDN**, started by $GITHUB_TRIGGERING_ACTOR from commit ${GITHUB_SHA:0:7}. **Nothing has changed yet.**"
+    if [ "$MODE" = diff ]; then
+      echo "**An upgrade would change $names on $FQDN.** This was only a diff: nothing was changed."
+    else
+      echo "Upgrade **$FQDN**, started by $GITHUB_TRIGGERING_ACTOR from commit ${GITHUB_SHA:0:7}. **Nothing has changed yet.**"
+    fi
     table 'Installed | Pinned | Change' '---|---|---' "$WORK/table.md"
+    blockers
     if [ "$total" -gt 0 ]; then
       printf '\n<details><summary>Changed objects (%s)</summary>\n\n' "$total"
       # Removals first.
@@ -201,10 +218,22 @@ plan() {
     ! needed argocd || echo "captain-utils argocd diff --version $ARGOCD"
     ! needed platform || echo "captain-utils platform diff --version $PLATFORM"
     echo '```'
-    echo "Comment only \`approve\` or \`deny\`, with no other text. Closing this issue does not cancel the run. It expires after 60 minutes."
-    echo
-    echo "Steps run in the order above and stop at the first failure. Nothing is rolled back automatically."
-  } >.captain-upgrade-approval.md
+    if [ "$MODE" = diff ]; then
+      echo "To install these, run this workflow again with mode \`upgrade\`."
+    else
+      echo "Comment only \`approve\` or \`deny\`, with no other text. Closing this issue does not cancel the run. It expires after 60 minutes."
+      echo
+      echo "Steps run in the order above and stop at the first failure. Nothing is rolled back automatically."
+    fi
+  } >"$WORK/report.md"
+  if [ "$MODE" = diff ]; then
+    cat "$WORK/report.md" >>"$GITHUB_STEP_SUMMARY"
+    return
+  fi
+
+  # Kept to compare against after the approval.
+  cp "$WORK/fingerprint" "$APPROVED/fingerprint"
+  cp "$WORK/report.md" .captain-upgrade-approval.md
   {
     echo "changed=true"
     echo "title=Approve upgrade: $FQDN ($names)"
@@ -269,6 +298,7 @@ The run did not finish. Nothing was rolled back. Fix the cause, then start a new
 
 upgrade() {
   local apps
+  [ "${MODE:-}" = upgrade ] || die "The upgrade step runs only in mode upgrade. Nothing was changed."
   : >"$WORK/results.md"
   : >"$WORK/needed"
   trap finish_upgrade EXIT

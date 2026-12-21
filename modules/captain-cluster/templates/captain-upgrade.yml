@@ -1,13 +1,18 @@
 # Managed by multy (modules/captain-cluster/templates): edits here are overwritten by the next tenant apply.
 name: Captain upgrade
 
-run-name: Upgrade ${{ inputs.component }} (by ${{ github.triggering_actor }})
+run-name: ${{ inputs.mode == 'upgrade' && 'Upgrade' || 'Diff' }} ${{ inputs.component }} (by ${{ github.triggering_actor }})
 
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: diff only compares the cluster with the pins. upgrade also installs them, after an approval.
+        type: choice
+        options: [diff, upgrade]
+        default: diff
       component:
-        description: What to upgrade, to the versions pinned in VERSIONS/glueops.yaml
+        description: What to compare or upgrade, against the versions pinned in VERSIONS/glueops.yaml
         type: choice
         options: [all, crds, argocd, platform]
         default: all
@@ -17,7 +22,8 @@ permissions:
   issues: write # the approval issue
 
 concurrency:
-  group: captain-upgrade
+  # One group per mode: otherwise a queued diff would replace a queued upgrade (GitHub keeps one pending run per group).
+  group: captain-upgrade-${{ inputs.mode }}
   cancel-in-progress: false
 
 jobs:
@@ -26,6 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
+      MODE: ${{ inputs.mode }}
       COMPONENT: ${{ inputs.component }}
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -44,7 +51,7 @@ jobs:
       ## DO NOT REMOVE THIS STEP: every upgrade must be approved.
       - name: Approve or deny the upgrade
         id: approve
-        if: steps.plan.outputs.changed == 'true'
+        if: inputs.mode == 'upgrade' && steps.plan.outputs.changed == 'true'
         timeout-minutes: 60
         uses: GlueOps/github-actions-opentofu-continuous-delivery/vendored/manual-approval@f77db6210b99a916ea1c16aa14722a3e96fe20e4 # trstringer/manual-approval v1.12.0, digest-pinned
         with:
@@ -60,7 +67,7 @@ jobs:
         run: echo "Not approved (denied, no answer within 60 minutes, or the approval step itself failed, see its log). Nothing was changed." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upgrade
-        if: steps.plan.outputs.changed == 'true' && steps.approve.outcome == 'success'
+        if: inputs.mode == 'upgrade' && steps.plan.outputs.changed == 'true' && steps.approve.outcome == 'success'
         timeout-minutes: 60
         env:
           AUTOGLUE_API_KEY: ${{ secrets.AUTOGLUE_API_KEY }}
