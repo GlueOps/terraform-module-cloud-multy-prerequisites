@@ -53,11 +53,10 @@ The module needs no provider, so the lock files don't change. The file is
 kubeadm (GlueKube) captains also get `.github/workflows/captain-upgrade.yml`, copied as it is
 from `templates/`. It calls the reusable workflow in
 [GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade),
-pinned by commit SHA (Renovate bumps it); that repo's README describes the modes and inputs. Started by hand in the
-captain repo, it compares the CRDs, Argo CD and the platform with the pins in
-`VERSIONS/glueops.yaml` (mode `diff`, the default) or upgrades one of them after an approval in
-an issue (mode `upgrade`). It needs the `AUTOGLUE_API_KEY` secret and the `AUTOGLUE_ENDPOINT`
-variable, both set by hand in the captain organization or repository.
+pinned by commit SHA (Renovate bumps it); that repo's README describes the modes and inputs. It needs the
+`AUTOGLUE_API_KEY` secret and the `AUTOGLUE_ENDPOINT` variable, both set by hand in the captain organization or
+repository. The tenant GitHub token must be allowed to write workflows (`workflow` scope on a classic token, Workflows
+write on a fine-grained token or app), or the tenant apply fails on this file.
 
 ## Removing a cluster
 

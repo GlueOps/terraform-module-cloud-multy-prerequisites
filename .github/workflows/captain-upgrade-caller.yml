@@ -10,7 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  # A pin bump must not break the caller: check it against the workflow at the pinned commit.
   lint:
     runs-on: ubuntu-24.04
     steps:
