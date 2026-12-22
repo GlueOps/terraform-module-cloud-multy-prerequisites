@@ -25,16 +25,17 @@ module "captain_repository_files" {
       tigera_operator_version    = local.tigera_operator_version
       calico_ctl_version         = local.calico_ctl_version
     })
+    "terraform/kubernetes/.terraform.lock.hcl" = file("${path.module}/lockfiles/kubernetes/terraform.lock.hcl")
     }, !each.value.kubeadm_cluster ? {} : {
     # file(), not templatefile(): the workflow is full of ${{ }}.
     ".github/workflows/captain-upgrade.yml" = file("${path.module}/templates/captain-upgrade.yml")
+    # Only the providers of the cluster's own GlueKube module, so tofu init has nothing to prune.
+    "terraform/gluekube/.terraform.lock.hcl" = file("${path.module}/lockfiles/gluekube-${each.value.cluster_metadata.cloud}/terraform.lock.hcl")
     }, {
     "argocd.yaml"                                       = module.argocd_helm_values[each.value.environment_name].helm_values
     "platform.yaml"                                     = module.glueops_platform_helm_values[each.value.environment_name].helm_values
     "README.md"                                         = module.tenant_readmes[each.value.environment_name].tenant_readme
-    "terraform/kubernetes/.terraform.lock.hcl"          = file("${path.module}/lockfiles/kubernetes/terraform.lock.hcl")
     "terraform/vault/configuration/.terraform.lock.hcl" = file("${path.module}/lockfiles/vault-configuration/terraform.lock.hcl")
-    "terraform/gluekube/.terraform.lock.hcl"            = file("${path.module}/lockfiles/gluekube/terraform.lock.hcl")
     "terraform/kubernetes/version_manifest.tf"          = local.version_manifest_tf
     "terraform/vault/configuration/version_manifest.tf" = local.version_manifest_tf
     "terraform/gluekube/version_manifest.tf"            = local.version_manifest_tf
