@@ -21,6 +21,7 @@ mkdir -p "$d/.github/workflows" "$d/.git" # actionlint finds the project by its 
 raw=https://raw.githubusercontent.com/$repo/$ref
 curl -fsSL -o "$d/.github/workflows/captain-upgrade.yml" "$raw/.github/workflows/captain-upgrade.yml"
 curl -fsSL -o "$d/example.yml" "$raw/examples/captain-upgrade.yml"
+curl -fsSL -o "$d/.github/actionlint.yaml" "$raw/.github/actionlint.yaml" # its runner labels
 sed "s#uses: $uses@$ref.*#uses: ./.github/workflows/captain-upgrade.yml#" "$t" >"$d/.github/workflows/caller.yml"
 chmod -R a+rX "$d" # the actionlint image runs as a non-root user
 
