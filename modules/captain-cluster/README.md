@@ -21,7 +21,23 @@ configuration — empty default configs are auto-created for them.
 
 ## Captain lock files
 
-The captain repository gets a `.terraform.lock.hcl` in `terraform/vault/configuration`, and in the folder of the module its `cluster_metadata.cloud` uses: `terraform/kubernetes` for `eks` (from `lockfiles/kubernetes`), `terraform/gluekube` for `aws`, `hetzner` or `proxmox` (from `lockfiles/gluekube-<cloud>`), neither for `k3d`. Each is copied from `lockfiles/<dir>/terraform.lock.hcl` (stored without the leading dot, because `tofu init` drops dot files from the copies it makes when a tenant calls this repo more than once with the same ref). Each `lockfiles/<dir>/main.tf` is a stand-in that calls the module the captain uses, so its lock has exactly the providers that module needs and `tofu init` in the captain leaves it unchanged; the generated vault `main.tf` reuses the vault stand-in's source. Bump a stand-in's module ref and `provider-lock.yml` pushes the regenerated lock to the PR (local command in `AGENTS.md`).
+The captain repository gets a `.terraform.lock.hcl` in `terraform/vault/configuration`, and in the folder of the module its `cluster_metadata.cloud` uses: `terraform/kubernetes` for `eks` (from `lockfiles/kubernetes`), `terraform/gluekube` for `aws`, `hetzner` or `proxmox` (from `lockfiles/gluekube-<cloud>`), neither for `k3d`. Each is copied from `lockfiles/<dir>/terraform.lock.hcl` (stored without the leading dot, because `tofu init` drops dot files from the copies it makes when a tenant calls this repo more than once with the same ref). Each `lockfiles/<dir>/main.tf` is a stand-in that calls the module the captain uses, so its lock has exactly the providers that module needs and `tofu init` in the captain leaves it unchanged; the generated vault `main.tf` reuses the vault stand-in's source.
+
+### Bumping a module or provider pin
+
+Provider versions are pinned inside the modules, not here, so a provider bump starts in the module: release a new tag of it, then bump the stand-in.
+
+| Stand-in | Module | Captain folder |
+|---|---|---|
+| `lockfiles/kubernetes` | terraform-module-cloud-aws-kubernetes-cluster | `terraform/kubernetes` |
+| `lockfiles/gluekube-aws` | opentofu-module-GlueKube-AWS | `terraform/gluekube` |
+| `lockfiles/gluekube-hetzner` | opentofu-module-GlueKube-HetznerCloud | `terraform/gluekube` |
+| `lockfiles/gluekube-proxmox` | opentofu-module-GlueKube-Proxmox | `terraform/gluekube` |
+| `lockfiles/vault-configuration` | terraform-module-kubernetes-hashicorp-vault-configuration | `terraform/vault/configuration` |
+
+1. Change the `?ref=` in the stand-in's `main.tf` to the new release tag (Renovate opens these PRs). `provider-lock.yml` pushes the regenerated lock to the PR (local command in `AGENTS.md`). On a Renovate PR it runs only after a maintainer pushes a commit, because Renovate's commits skip CI.
+2. If the lock changed: the vault `main.tf` follows the stand-in on the next tenant apply, but the `main.tf` in `terraform/kubernetes` and `terraform/gluekube` belongs to the captain, so bump its `?ref=` to the same tag in every captain of that cloud, right after the tenant apply. Until then, if a provider version changed, `tofu init` fails on the lock mismatch; if providers were only added or removed, `tofu init` rewrites the lock and `-lockfile=readonly` fails.
+3. Before releasing, point a nonprod tenant at the branch and apply, bump that captain's `main.tf` to the new tag, and run `tofu init -backend=false -lockfile=readonly` in the captain folder: it must pass.
 
 ## Captain version record
 
