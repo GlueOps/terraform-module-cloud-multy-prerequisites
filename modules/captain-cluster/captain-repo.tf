@@ -2,7 +2,6 @@ locals {
   # The generated vault main.tf uses the module source its committed lock file was built from.
   vault_configuration_source = regex("source = \"([^\"]+)\"", file("${path.module}/lockfiles/vault-configuration/main.tf"))[0]
 
-  # Written into each captain terraform folder so its state records the versions it applied.
   version_manifest_tf = file("${path.module}/templates/version_manifest.tf")
 }
 

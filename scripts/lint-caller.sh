@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 t=modules/captain-cluster/templates/captain-upgrade.yml
 repo=GlueOps/github-actions-captain-upgrade
 uses=$repo/.github/workflows/captain-upgrade.yml
-actionlint=rhysd/actionlint@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 # 1.7.7
+actionlint=rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
 yq=mikefarah/yq@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47d70259a613aa7694de6dc71b # 4.55.1
 
 ref=$(sed -n "s#.*uses: $uses@\([0-9a-f]\{40\}\) .*#\1#p" "$t")
