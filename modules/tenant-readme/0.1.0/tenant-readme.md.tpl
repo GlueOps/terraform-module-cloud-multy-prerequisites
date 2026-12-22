@@ -26,7 +26,27 @@ gh repo clone placeholder_github_owner/placeholder_repo_name
 ## Select a Cloud and Deploy K8s
 - [Deploy kubernetes (e.g. AWS/GCP/K3ds/Kubeadm/etc.)](https://glueops.getoutline.com/doc/k8s-cluster-setup-ZSRoUPqfM2)
 
-The `.terraform.lock.hcl` files in `terraform/kubernetes`, `terraform/vault/configuration` and `terraform/gluekube` pin provider versions and are managed by your tenant repository: every tenant apply overwrites them, so don't commit `tofu init -upgrade` changes. If a `git pull` refuses to overwrite an untracked local `.terraform.lock.hcl`, delete it and pull again. Keep the module versions in `terraform/kubernetes/main.tf` and `terraform/gluekube/main.tf` on the ones your tenant's release locks, or `tofu init` fails with a lock mismatch. The gluekube lock covers every GlueKube cloud, so `tofu init` there removes the providers your cloud doesn't use; don't commit that change either.
+The `.terraform.lock.hcl` files in `terraform/vault/configuration` and in your cluster's module folder (`terraform/kubernetes` for EKS, `terraform/gluekube` for GlueKube clusters; k3d has none) pin provider versions and are managed by your tenant repository: every tenant apply overwrites them, so don't commit `tofu init -upgrade` changes. If a `git pull` refuses to overwrite an untracked local `.terraform.lock.hcl`, delete it and pull again; if it refuses because of local changes to one, run `git checkout HEAD -- <path>` and pull again. Keep the module versions in `terraform/kubernetes/main.tf` and `terraform/gluekube/main.tf` on the ones your tenant's release locks, or `tofu init` fails with a lock mismatch.
+
+The `version_manifest.tf` file in `terraform/kubernetes`, `terraform/vault/configuration` and `terraform/gluekube` is managed by your tenant repository too. It records the module and provider versions the folder applied in its state (`terraform_data.manifest`), so run `tofu init` again after it first appears or changes.
+
+<br /><br />
+
+## Upgrading from GitHub Actions (GlueKube clusters)
+
+GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`, and pick `gluekube` as the cluster type.
+It compares the cluster with the versions pinned in `VERSIONS/glueops.yaml`. The workflow comes from
+[GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade). Before your first
+upgrade, and after a failed or cancelled one, read [What to know](https://github.com/GlueOps/github-actions-captain-upgrade#what-to-know) in its README.
+
+* The mode is `diff` by default: the run log shows what an upgrade of `all` (or the chosen component) would change, and
+  nothing is installed. The diff can contain credentials from the Helm values, so keep the captain repository private.
+* With mode `upgrade`, pick one component: `crds`, `argocd` or `platform`. The run shows its diff and opens an issue; whoever
+  started the run comments `approve` or `deny` there before it times out. Nothing changes on the cluster before that.
+* Wait for a running tenant apply to finish first: it writes the pins and values one file at a time.
+* It needs the `AUTOGLUE_API_KEY` secret (an AutoGlue API key that can see this cluster's organization) and the
+  `AUTOGLUE_ENDPOINT` variable (the AutoGlue API URL, `https://<host>/api/v1`), set in the captain organization or repository.
+* For a first install, use the steps below.
 
 <br /><br />
 

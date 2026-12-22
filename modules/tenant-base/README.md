@@ -24,11 +24,20 @@ backup bucket's lifecycle/retention rules derive from this list). A stale extra
 name left in the list is harmless (extra lifecycle rules) but should be removed
 once its cluster is gone.
 
+## Version record
+
+`version-manifest.tf` calls
+[opentofu-module-version-manifest](https://github.com/GlueOps/opentofu-module-version-manifest),
+which stores the module and provider versions the whole tenant configuration
+resolved to (this module, every `captain-cluster` block and their nested
+modules) in state as `terraform_data.manifest`. Moving any `?ref=` in the tenant
+repo therefore always shows at least that one resource changing in the plan.
+
 ## Requirements
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.3 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.6 |
 | <a name="requirement_autoglue"></a> [autoglue](#requirement\_autoglue) | 0.10.12 |
 
 ## Providers
@@ -47,6 +56,7 @@ once its cluster is gone.
 | <a name="module_common_s3"></a> [common\_s3](#module\_common\_s3) | ../multy-s3-bucket/0.1.0 | n/a |
 | <a name="module_common_s3_v2"></a> [common\_s3\_v2](#module\_common\_s3\_v2) | ../multy-s3-bucket/0.2.0 | n/a |
 | <a name="module_dnssec_key"></a> [dnssec\_key](#module\_dnssec\_key) | git::https://github.com/GlueOps/terraform-module-cloud-aws-dnssec-kms-key.git | v0.4.0 |
+| <a name="module_version_manifest"></a> [version\_manifest](#module\_version\_manifest) | git::https://github.com/GlueOps/opentofu-module-version-manifest.git | v0.1.0 |
 
 ## Resources
 

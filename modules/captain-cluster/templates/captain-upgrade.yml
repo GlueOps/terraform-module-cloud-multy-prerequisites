@@ -1,0 +1,37 @@
+# Managed by multy (modules/captain-cluster/templates): edits here are overwritten by the next tenant apply.
+# A copy of examples/captain-upgrade.yml in GlueOps/github-actions-captain-upgrade, pinned to a commit of that repo.
+name: Captain upgrade
+run-name: ${{ inputs.mode }} ${{ inputs.component }} on ${{ inputs.cluster-type }} (by ${{ github.triggering_actor }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [diff, upgrade]
+        default: diff
+      component:
+        description: upgrade needs one component, not all
+        type: choice
+        options: [all, crds, argocd, platform]
+        default: all
+      cluster-type:
+        description: how to reach the cluster (the run fails until you pick one)
+        type: choice
+        options: [choose-one, gluekube, aws-eks] # a choice always shows one option: the placeholder forces a pick
+        required: true
+
+permissions:
+  contents: read
+  issues: write # the approval issue
+
+jobs:
+  captain-upgrade:
+    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@b0c36bfd4dee11bb5f6c9148ef47ca28339f4418 # v1.3.0
+    with:
+      mode: ${{ inputs.mode }}
+      component: ${{ inputs.component }}
+      cluster-type: ${{ inputs.cluster-type }}
+      autoglue-endpoint: ${{ vars.AUTOGLUE_ENDPOINT }}
+    secrets:
+      autoglue-api-key: ${{ secrets.AUTOGLUE_API_KEY }}

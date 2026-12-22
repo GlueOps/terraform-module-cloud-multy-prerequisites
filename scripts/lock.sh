@@ -8,7 +8,7 @@ set -eu
 cd "$(dirname "$0")/.."
 lockfiles=modules/captain-cluster/lockfiles
 
-for dir in kubernetes vault-configuration gluekube; do
+for dir in kubernetes vault-configuration gluekube-aws gluekube-hetzner gluekube-proxmox; do
   echo "== $dir"
   lock="$lockfiles/$dir/terraform.lock.hcl"
   tofu_lock="$lockfiles/$dir/.terraform.lock.hcl"
