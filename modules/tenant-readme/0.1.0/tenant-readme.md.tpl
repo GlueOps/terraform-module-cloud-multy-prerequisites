@@ -45,7 +45,7 @@ upgrade, and after a failed or cancelled one, read [What to know](https://github
   started the run comments `approve` or `deny` there before it times out. Nothing changes on the cluster before that.
 * Wait for a running tenant apply to finish first: it writes the pins and values one file at a time.
 * It needs the `AUTOGLUE_API_KEY` secret (an AutoGlue API key that can see this cluster's organization) and the
-  `AUTOGLUE_ENDPOINT` variable (the AutoGlue API URL), set in the captain organization or repository.
+  `AUTOGLUE_ENDPOINT` variable (the AutoGlue API URL, `https://<host>/api/v1`), set in the captain organization or repository.
 * For a first install, use the steps below.
 
 <br /><br />
