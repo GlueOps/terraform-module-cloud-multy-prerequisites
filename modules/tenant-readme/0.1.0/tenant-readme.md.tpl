@@ -28,7 +28,7 @@ gh repo clone placeholder_github_owner/placeholder_repo_name
 
 The `.terraform.lock.hcl` files in `terraform/vault/configuration` and in your cluster's module folder (`terraform/kubernetes` for EKS, `terraform/gluekube` for GlueKube clusters; k3d has none) pin provider versions and are managed by your tenant repository: every tenant apply overwrites them, so don't commit `tofu init -upgrade` changes. If a `git pull` refuses to overwrite an untracked local `.terraform.lock.hcl`, delete it and pull again. Keep the module versions in `terraform/kubernetes/main.tf` and `terraform/gluekube/main.tf` on the ones your tenant's release locks, or `tofu init` fails with a lock mismatch.
 
-The `version_manifest.tf` file in each of those folders is managed by your tenant repository too. It records the module and provider versions the folder applied in its state (`terraform_data.manifest`), so run `tofu init` again after it first appears or changes.
+The `version_manifest.tf` file in `terraform/kubernetes`, `terraform/vault/configuration` and `terraform/gluekube` is managed by your tenant repository too. It records the module and provider versions the folder applied in its state (`terraform_data.manifest`), so run `tofu init` again after it first appears or changes.
 
 <br /><br />
 

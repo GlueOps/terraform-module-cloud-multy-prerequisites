@@ -9,7 +9,7 @@ OpenTofu modules that provision what a GlueOps tenant needs before deploying the
   - `captain-repo.tf` — the files written into the captain repo. These are multy-managed: every tenant apply overwrites them.
   - `templates/version_manifest.tf` (copied by `captain-repo.tf` into each captain terraform folder) and `tenant-base/version-manifest.tf` call GlueOps/opentofu-module-version-manifest, which records resolved module and provider versions in state.
   - `templates/captain-upgrade.yml` — the caller of GlueOps/github-actions-captain-upgrade's reusable workflow, written into kubeadm captains as it is. `scripts/lint-caller.sh` (CI: `.github/workflows/captain-upgrade-caller.yml`) checks it against the workflow at its pinned commit.
-  - `lockfiles/<dir>/` — stand-in configs whose `terraform.lock.hcl` is copied into the captain as `.terraform.lock.hcl`: `kubernetes` and `vault-configuration` into the folder of the same name, `gluekube-<cloud>` into `terraform/gluekube`.
+  - `lockfiles/<dir>/` — stand-in configs whose `terraform.lock.hcl` is copied into the captain as `.terraform.lock.hcl`: `kubernetes` into `terraform/kubernetes`, `vault-configuration` into `terraform/vault/configuration`, `gluekube-<cloud>` into `terraform/gluekube`.
 - `modules/*/0.1.0/` — internal submodules (captain repo, README template, gluekube creds, ...).
 - `scripts/lock.sh` — regenerates the captain lock files. `scripts/lint-caller.sh` — checks the captain upgrade caller.
 - `docs/` — migration guide and its helper scripts.
