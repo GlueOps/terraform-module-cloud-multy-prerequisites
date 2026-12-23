@@ -8,7 +8,7 @@ OpenTofu modules that provision what a GlueOps tenant needs before deploying the
 - `modules/captain-cluster/` — per-cluster resources and every platform version pin (`platform-versions.tf`).
   - `captain-repo.tf` — the files written into the captain repo. These are multy-managed: every tenant apply overwrites them.
   - `templates/version_manifest.tf` (copied by `captain-repo.tf` into each captain terraform folder) and `modules/tenant-base/version-manifest.tf` call GlueOps/opentofu-module-version-manifest, which records resolved module and provider versions in state.
-  - `templates/captain-upgrade.yml` — the caller of GlueOps/github-actions-captain-upgrade's reusable workflow, written into kubeadm captains as it is.
+  - `templates/captain-upgrade.yml` — the caller of GlueOps/github-actions-captain-upgrade's reusable workflow, written into GlueKube and EKS captains (not k3d) as it is.
   - `lockfiles/<dir>/` — stand-in configs whose `terraform.lock.hcl` is copied into the captain as `.terraform.lock.hcl`: `kubernetes` into `terraform/kubernetes`, `vault-configuration` into `terraform/vault/configuration`, `gluekube-<cloud>` into `terraform/gluekube`.
 - `modules/*/0.1.0/` — internal submodules (captain repo, README template, gluekube creds, ...).
 - `scripts/lock.sh` — regenerates the captain lock files.

@@ -50,7 +50,7 @@ The module adds no provider to the lock files. The file is
 
 ## Captain upgrade workflow
 
-kubeadm (GlueKube) captains also get `.github/workflows/captain-upgrade.yml`, copied as it is
+GlueKube and EKS captains (not k3d) also get `.github/workflows/captain-upgrade.yml`, copied as it is
 from `templates/`. It calls the reusable workflow in
 [GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade),
 pinned by commit SHA (Renovate bumps it); that repo's README describes the modes and inputs. It runs the
