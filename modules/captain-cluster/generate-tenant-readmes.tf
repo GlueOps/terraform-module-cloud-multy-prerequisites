@@ -9,4 +9,6 @@ module "tenant_readmes" {
   tenant_github_org_name   = each.value.tenant_github_org_name
   glueops_platform_version = local.glueops_platform_version
   codespace_version        = local.codespace_version
+  gluekube_openbao_address = each.value.gluekube_openbao_address
+  gluekube_secret_path     = local.gluekube_secret_paths[each.key]
 }
