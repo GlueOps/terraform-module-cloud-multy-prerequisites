@@ -52,22 +52,22 @@ upgrade, and after a failed or cancelled one, read [What to know](https://github
 
 ## Deploying GlueOps the Platform
 
-All platform components are installed from this repository with `captain_utils`, the menu-driven tool
+All platform components are installed from this repository with `captain-utils`, the menu-driven tool
 shipped in the CDE. It reads every version it installs from `VERSIONS/glueops.yaml` in this repository,
-so the steps below never take a version argument.
+so you never type a version in the steps below.
 
 * Your CDE must run codespace version `placeholder_codespace_version` (the `codespace_version` pinned in
-  `VERSIONS/glueops.yaml`); `captain_utils` checks the image version on start and asks you to confirm before continuing on a mismatch.
-* Run `captain_utils` from the root of your clone of this repository, choose `production`, then pick the
-  menu items below in this exact order. Each item shows what it is about to change and asks for confirmation when
-  there are changes (the `crds` step applies without a prompt when nothing changed, to record ownership of the CRDs).
+  `VERSIONS/glueops.yaml`); `captain-utils menu` checks the image version on start and asks you to confirm before continuing on a mismatch.
+* Run `captain-utils menu` from the root of your clone of this repository, then pick the
+  menu items below in this exact order. Pick the pinned version when an item asks for one. Each item shows what it
+  is about to change and asks for confirmation when there are changes (the `crds` step applies without a prompt when nothing changed, to record ownership of the CRDs).
 
-1. Apply the platform CRDs: `captain_utils` -> `production` -> `crds`
+1. Apply the platform CRDs: `captain-utils menu` -> `crds`
     * Applies the GlueOps/platform-crds bundle at the `platform_crds_version` pinned in `VERSIONS/glueops.yaml`
       (every CRD the platform needs, including ArgoCD's own) with `kubectl apply --server-side`.
     * Review the diff (on a fresh cluster every CRD is new), then confirm.
 
-2. Deploy ArgoCD: `captain_utils` -> `production` -> `argocd`
+2. Deploy ArgoCD: `captain-utils menu` -> `argocd`
     * Runs `helm diff` and, after confirmation, `helm upgrade --install` of the ArgoCD chart at the
       `argocd_helm_chart_version` pinned in `VERSIONS/glueops.yaml`, using `argocd.yaml` (which carries the
       `argocd_app_version` image tag).
@@ -84,11 +84,11 @@ so the steps below never take a version argument.
       outage is avoidable. On a **fresh** cluster keep the order below: nothing is serving yet,
       and ArgoCD has to exist before the platform chart's Applications can sync.
 
-3. Re-apply the platform CRDs: `captain_utils` -> `production` -> `crds`
+3. Re-apply the platform CRDs: `captain-utils menu` -> `crds`
     * Recreates anything the ArgoCD Helm release removed. This normally reports "No CRD content changes …
       applying to record ownership" and finishes without a prompt.
 
-4. Deploy the GlueOps Platform: `captain_utils` -> `production` -> `glueops-platform`
+4. Deploy the GlueOps Platform: `captain-utils menu` -> `glueops-platform`
     * Runs `helm diff` and, after confirmation, `helm upgrade --install` of the GlueOps platform chart
       `placeholder_glueops_platform_version` (the `glueops_platform_helm_chart_version` pinned in
       `VERSIONS/glueops.yaml`) using `platform.yaml`.
