@@ -28,12 +28,11 @@ permissions:
 
 jobs:
   captain-upgrade:
-    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@29cf6f4985eb94afbd9f6370f64b94448695a67f # PR branch, re-pin to the release before merging
+    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@26596b22dd988ff1fbff36e4a2f99de0895a6e9c # PR branch, re-pin to the release before merging
     with:
       mode: ${{ inputs.mode }}
       component: ${{ inputs.component }}
       cluster-type: ${{ inputs.cluster-type }}
       autoglue-endpoint: ${{ vars.AUTOGLUE_ENDPOINT }}
-      aws-hub-role-arn: ${{ vars.AWS_HUB_ROLE_ARN }}
     secrets:
       autoglue-api-key: ${{ secrets.AUTOGLUE_API_KEY }}
