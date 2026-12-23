@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   captain-upgrade:
-    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@9f386f2603149a4c99fa8c3d0c3c071cc5d3f10d # v1.4.0
+    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@24186dfffb7daf9432c2cb300b836180c0b89b46 # v1.5.0
     with:
       mode: ${{ inputs.mode }}
       component: ${{ inputs.component }}
