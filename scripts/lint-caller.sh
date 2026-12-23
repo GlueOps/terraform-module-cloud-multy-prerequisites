@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks the captain upgrade caller against GlueOps/github-actions-captain-upgrade at the commit it pins:
 # actionlint with the pinned workflow (inputs, secrets), the same permissions as its job, and no drift from that
-# repo's examples/captain-upgrade.yml. Needs docker. CI: .github/workflows/captain-upgrade-caller.yml.
+# repo's examples/captain-upgrade.yml. Also checks that the pinned codespaces release has the slim image the workflow
+# runs. Needs docker. CI: .github/workflows/captain-upgrade-caller.yml.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -39,4 +40,10 @@ if ! diff -u <(body "$d/example.yml") <(body "$t") >"$d/drift"; then
   echo "::error::$t has drifted from $repo examples/captain-upgrade.yml at $ref: copy the example's changes in"
   exit 1
 fi
-echo "ok: $t matches $repo at $ref"
+
+image=ghcr.io/glueops/codespaces:$(sed -n 's/^ *codespace_version *= "\([^"]*\)".*/\1/p' modules/captain-cluster/platform-versions.tf)-slim
+docker manifest inspect "$image" >/dev/null || {
+  echo "::error::Could not find $image: captain upgrades run it, so codespace_version must be a release with a published slim image"
+  exit 1
+}
+echo "ok: $t matches $repo at $ref, and $image exists"
