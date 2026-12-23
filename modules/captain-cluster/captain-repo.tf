@@ -30,7 +30,7 @@ module "captain_repository_files" {
     ".github/workflows/captain-upgrade.yml" = file("${path.module}/templates/captain-upgrade.yml")
     # Only the providers of the cluster's own GlueKube module, so tofu init has nothing to prune.
     "terraform/gluekube/.terraform.lock.hcl" = file("${path.module}/lockfiles/gluekube-${each.value.cluster_metadata.cloud}/terraform.lock.hcl")
-    }, each.value.gluekube_openbao_address != null ? {} : {
+    }, !each.value.gluekube_commit_tfvars ? {} : {
     "terraform/gluekube/.tfvars" = try(module.generate_gluekube_creds[each.value.environment_name].gluekube_tfvars, "")
     }, {
     "argocd.yaml"                                       = module.argocd_helm_values[each.value.environment_name].helm_values

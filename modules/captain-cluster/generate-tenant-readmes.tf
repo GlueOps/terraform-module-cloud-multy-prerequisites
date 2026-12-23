@@ -11,4 +11,5 @@ module "tenant_readmes" {
   codespace_version        = local.codespace_version
   gluekube_openbao_address = each.value.gluekube_openbao_address
   gluekube_secret_path     = local.gluekube_secret_paths[each.key]
+  gluekube_commit_tfvars   = each.value.gluekube_commit_tfvars
 }

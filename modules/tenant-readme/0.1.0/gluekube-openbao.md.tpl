@@ -1,6 +1,10 @@
 ### GlueKube credentials
 
+%{ if commit_tfvars ~}
+The values `terraform/gluekube/variables.tf` declares are now in OpenBao too. `terraform/gluekube/.tfvars` has the same values and still works, but it will be removed, so switch to the commands below.
+%{ else ~}
 The values `terraform/gluekube/variables.tf` declares are in OpenBao, not in this repository. Don't save them to a file here.
+%{ endif ~}
 
 Log in to OpenBao. This prints a link to open in your browser. The token stays in this shell and isn't saved to disk:
 

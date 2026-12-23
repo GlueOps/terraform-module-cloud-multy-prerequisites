@@ -77,9 +77,12 @@ variable "cluster_environments" {
     }), null)
     argocd_rbac_policies = string
     provider_credentials = optional(map(any), null)
-    # Set to the OpenBao URL to leave terraform/gluekube/.tfvars out of the captain repository. The caller
-    # then stores the gluekube_tfvars output in OpenBao at gluekube_secret_path.
+    # OpenBao URL, for callers that store the gluekube_tfvars output there at gluekube_secret_path. Only changes
+    # the captain's README.
     gluekube_openbao_address = optional(string, null)
+    # Set to false once everyone reads the values from OpenBao, to delete terraform/gluekube/.tfvars from the
+    # captain repository.
+    gluekube_commit_tfvars = optional(bool, true)
     waggle_credentials = optional(object({
       waggle_endpoint      = string
       waggle_api_key       = string
@@ -119,6 +122,11 @@ variable "cluster_environments" {
   validation {
     condition     = alltrue([for env in var.cluster_environments : env.gluekube_openbao_address == null || (env.kubeadm_cluster && nonsensitive(env.provider_credentials != null))])
     error_message = "gluekube_openbao_address needs kubeadm_cluster = true and provider_credentials: without them there are no GlueKube values to store."
+  }
+
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : env.gluekube_commit_tfvars != null && (env.gluekube_commit_tfvars || env.gluekube_openbao_address != null)])
+    error_message = "gluekube_commit_tfvars = false needs gluekube_openbao_address: otherwise the captain has nowhere to read the GlueKube values from."
   }
 }
 
