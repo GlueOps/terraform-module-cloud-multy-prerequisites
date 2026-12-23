@@ -24,14 +24,16 @@ on:
 permissions:
   contents: read
   issues: write # the approval issue
+  id-token: write # the AWS login of aws-eks
 
 jobs:
   captain-upgrade:
-    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@24186dfffb7daf9432c2cb300b836180c0b89b46 # v1.5.0
+    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@f9a2f846792de8275a761962c9b9ec5cc7a220eb # PR branch, re-pin to the release before merging
     with:
       mode: ${{ inputs.mode }}
       component: ${{ inputs.component }}
       cluster-type: ${{ inputs.cluster-type }}
       autoglue-endpoint: ${{ vars.AUTOGLUE_ENDPOINT }}
+      aws-hub-role-arn: ${{ vars.AWS_HUB_ROLE_ARN }}
     secrets:
       autoglue-api-key: ${{ secrets.AUTOGLUE_API_KEY }}
