@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   captain-upgrade:
-    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@f9a2f846792de8275a761962c9b9ec5cc7a220eb # PR branch, re-pin to the release before merging
+    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@29cf6f4985eb94afbd9f6370f64b94448695a67f # PR branch, re-pin to the release before merging
     with:
       mode: ${{ inputs.mode }}
       component: ${{ inputs.component }}
