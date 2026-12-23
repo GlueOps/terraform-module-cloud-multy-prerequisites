@@ -21,8 +21,12 @@ configuration — empty default configs are auto-created for them.
 
 ## Keeping GlueKube credentials out of the captain repository
 
-By default `terraform/gluekube/.tfvars` is committed to the captain repository, credentials included. To keep it in
-OpenBao instead, set `gluekube_openbao_address` on the cluster environment and store the module's output:
+By default `terraform/gluekube/.tfvars` is committed to the captain repository, credentials included. A tenant can move
+it to OpenBao in two steps. Nothing changes for tenants that don't.
+
+### 1. Store the values in OpenBao as well
+
+Set `gluekube_openbao_address` on the cluster environment, store the module's output, and apply:
 
 ```hcl
 module "cluster_nonprod" {
@@ -40,14 +44,28 @@ resource "vault_kv_secret_v2" "gluekube_nonprod" {
 }
 ```
 
+`.tfvars` stays in the captain repository and keeps working. Both copies are updated by the same apply. The captain's
+README then also explains how to log in and run `tofu` with the values from OpenBao. `variables.tf` and the captain's
+`main.tf` stay the same.
+
 - The tenant configures the `vault` provider and adds it to its own lock file. This module doesn't require it, so
   other tenants are unaffected.
-- The tenant's token must be able to create, update and read `secret/data/<gluekube_secret_path>`.
+- The tenant's token must be able to create, update, read and delete `secret/data/<gluekube_secret_path>`, and read and
+  update `secret/metadata/<gluekube_secret_path>`.
   [propolis](https://github.com/GlueOps/propolis#let-workspaces-manage-captain-secrets) can set that up.
-- The next apply deletes `.tfvars` from the captain repository, but **its git history keeps the old values: rotate them**.
-- The captain's README then explains how to log in and run `tofu` with the stored values. `variables.tf` and the
-  captain's `main.tf` stay the same.
 - The values are still in the tenant's state.
+
+### 2. Remove `.tfvars`
+
+In the captain repository, follow the README to run `tofu plan` with the values from OpenBao. Once it shows the same plan
+as with `.tfvars`, and nothing else reads the file, add this next to `gluekube_openbao_address` and apply:
+
+```hcl
+gluekube_commit_tfvars = false
+```
+
+That deletes `.tfvars` from the captain repository, but **its git history keeps the old values: rotate them**. To bring
+the file back, remove the setting and apply again.
 
 ## Captain lock files
 
@@ -183,7 +201,7 @@ covered-environments guard treats it as a missing entry.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_cluster_environments"></a> [cluster\_environments](#input\_cluster\_environments) | Full definition of each cluster environment: name, GitHub OAuth/App credentials for dex and the tenant org, ingress/traefik/nginx toggles, storage sizing, vault policy mappings, argocd RBAC, and optional gluekube provider/waggle credentials. Migrated tenants pass a single-element list per module instantiation. | <pre>list(object({<br/>    environment_name                        = string<br/>    host_network_enabled                    = bool<br/>    traefik_enable_internal_lb              = optional(bool, false)<br/>    traefik_enable_public_lb                = optional(bool, true)<br/>    nginx_enable_public_lb                  = optional(bool, true)<br/>    prometheus_volume_claim_storage_request = optional(string, "50")<br/>    vault_data_storage                      = optional(string, "10")<br/>    nginx_controller_replica_count          = optional(string, "2")<br/>    traefik_internal_lb_deployment_replicas = optional(string, "2")<br/>    traefik_public_lb_deployment_replicas   = optional(string, "2")<br/>    github_oauth_app_client_id              = string<br/>    github_oauth_app_client_secret          = string<br/>    github_tenant_app_id                    = string<br/>    github_tenant_app_installation_id       = string<br/>    github_tenant_app_b64enc_private_key    = string<br/>    admin_github_org_name                   = string<br/>    tenant_github_org_name                  = string<br/>    kubeadm_cluster                         = optional(bool, false)<br/>    vault_github_org_team_policy_mappings = list(object({<br/>      oidc_groups = list(string)<br/>      policy_name = string<br/>    }))<br/>    cluster_metadata = optional(object({<br/>      cloud                                = string           # kubeadm_cluster = false: "eks" or "k3d"; kubeadm_cluster = true: "aws", "hetzner" or "proxmox"<br/>      calico_network_calico_cidr           = optional(string) # required unless cloud = "k3d"<br/>      calico_node_address_autodetection_v4 = optional(string) # proxmox only, and required there<br/>    }), null)<br/>    argocd_rbac_policies = string<br/>    provider_credentials = optional(map(any), null)<br/>    # Set to the OpenBao URL to leave terraform/gluekube/.tfvars out of the captain repository. The caller<br/>    # then stores the gluekube_tfvars output in OpenBao at gluekube_secret_path.<br/>    gluekube_openbao_address = optional(string, null)<br/>    waggle_credentials = optional(object({<br/>      waggle_endpoint      = string<br/>      waggle_api_key       = string<br/>      waggle_datacenter_id = string<br/>    }), null)<br/>  }))</pre> | n/a | yes |
+| <a name="input_cluster_environments"></a> [cluster\_environments](#input\_cluster\_environments) | Full definition of each cluster environment: name, GitHub OAuth/App credentials for dex and the tenant org, ingress/traefik/nginx toggles, storage sizing, vault policy mappings, argocd RBAC, and optional gluekube provider/waggle credentials. Migrated tenants pass a single-element list per module instantiation. | <pre>list(object({<br/>    environment_name                        = string<br/>    host_network_enabled                    = bool<br/>    traefik_enable_internal_lb              = optional(bool, false)<br/>    traefik_enable_public_lb                = optional(bool, true)<br/>    nginx_enable_public_lb                  = optional(bool, true)<br/>    prometheus_volume_claim_storage_request = optional(string, "50")<br/>    vault_data_storage                      = optional(string, "10")<br/>    nginx_controller_replica_count          = optional(string, "2")<br/>    traefik_internal_lb_deployment_replicas = optional(string, "2")<br/>    traefik_public_lb_deployment_replicas   = optional(string, "2")<br/>    github_oauth_app_client_id              = string<br/>    github_oauth_app_client_secret          = string<br/>    github_tenant_app_id                    = string<br/>    github_tenant_app_installation_id       = string<br/>    github_tenant_app_b64enc_private_key    = string<br/>    admin_github_org_name                   = string<br/>    tenant_github_org_name                  = string<br/>    kubeadm_cluster                         = optional(bool, false)<br/>    vault_github_org_team_policy_mappings = list(object({<br/>      oidc_groups = list(string)<br/>      policy_name = string<br/>    }))<br/>    cluster_metadata = optional(object({<br/>      cloud                                = string           # kubeadm_cluster = false: "eks" or "k3d"; kubeadm_cluster = true: "aws", "hetzner" or "proxmox"<br/>      calico_network_calico_cidr           = optional(string) # required unless cloud = "k3d"<br/>      calico_node_address_autodetection_v4 = optional(string) # proxmox only, and required there<br/>    }), null)<br/>    argocd_rbac_policies = string<br/>    provider_credentials = optional(map(any), null)<br/>    # OpenBao URL, for callers that store the gluekube_tfvars output there at gluekube_secret_path. Only changes<br/>    # the captain's README.<br/>    gluekube_openbao_address = optional(string, null)<br/>    # Set to false once everyone reads the values from OpenBao, to delete terraform/gluekube/.tfvars from the<br/>    # captain repository.<br/>    gluekube_commit_tfvars = optional(bool, true)<br/>    waggle_credentials = optional(object({<br/>      waggle_endpoint      = string<br/>      waggle_api_key       = string<br/>      waggle_datacenter_id = string<br/>    }), null)<br/>  }))</pre> | n/a | yes |
 | <a name="input_tenant"></a> [tenant](#input\_tenant) | Shared tenant values produced by the tenant-base module (its captain\_cluster\_inputs output). | <pre>object({<br/>    tenant_key                                                 = string<br/>    tenant_account_id                                          = string<br/>    this_is_development                                        = string<br/>    primary_region                                             = string<br/>    backup_region                                              = string<br/>    github_owner                                               = string<br/>    parent_zone_id                                             = string<br/>    parent_zone_name                                           = string<br/>    management_tenant_dns_zone_name                            = string<br/>    dnssec_kms_key_arn                                         = string<br/>    s3_multi_region_access_point_arn                           = string<br/>    s3_multi_region_access_point_arn_for_object_level_policies = string<br/>    s3_primary_arn                                             = string<br/>    s3_replica_arn                                             = string<br/>    tls_cert_backup_s3_key_prefix                              = string<br/>    vault_backup_s3_key_prefix                                 = string<br/>    autoglue_credential_route53_id                             = string<br/>    # null when the tenant-base ref predates this attribute (supported skew);<br/>    # the covered-environments guard in dns.tf skips itself in that case<br/>    covered_environment_names = optional(list(string), null)<br/>  })</pre> | n/a | yes |
 | <a name="input_tenant_secrets"></a> [tenant\_secrets](#input\_tenant\_secrets) | Shared tenant secrets produced by the tenant-base module (its captain\_cluster\_secrets output). | <pre>object({<br/>    autoglue_iam = object({<br/>      access_key_id     = string<br/>      secret_access_key = string<br/>    })<br/>    autoglue_credentials = optional(object({<br/>      autoglue_key        = string<br/>      autoglue_org_secret = string<br/>      base_url            = string<br/>    }))<br/>  })</pre> | n/a | yes |
 
