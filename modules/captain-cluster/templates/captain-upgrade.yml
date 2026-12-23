@@ -11,9 +11,9 @@ on:
         options: [diff, upgrade]
         default: diff
       component:
-        description: upgrade needs one component, not all
+        description: upgrade needs one component, not all; calico is only for aws-eks
         type: choice
-        options: [all, crds, argocd, platform]
+        options: [all, crds, argocd, platform, calico]
         default: all
       cluster-type:
         description: how to reach the cluster (the run fails until you pick one)
@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   captain-upgrade:
-    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@26596b22dd988ff1fbff36e4a2f99de0895a6e9c # PR branch, re-pin to the release before merging
+    uses: GlueOps/github-actions-captain-upgrade/.github/workflows/captain-upgrade.yml@e40aeda8ab9d3dba80b2cfbee0a8a4e98d22b038 # PR branch, re-pin to the release before merging
     with:
       mode: ${{ inputs.mode }}
       component: ${{ inputs.component }}
