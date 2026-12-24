@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.102.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.101.1...v0.102.0) (2026-12-24)
+
+
+### Features
+
+* **captain-cluster:** captain upgrades from GitHub Actions on EKS, with Calico ([#868](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/868)) ([b6617d4](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/b6617d4a6d89a951cd68bc55a05608193df0c585))
+* record versions in state, add the captain upgrade workflow and per-cloud lock files ([#831](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/831)) ([ea3826f](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/ea3826fca75b9d436a40f2345ced1810b6b10b56))
+* run captain upgrades from the slim codespaces image ([#864](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/864)) ([51be9eb](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/51be9eba034a80f89764d6509f5a4d589f628171))
+
 ## [0.101.1](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.101.0...v0.101.1) (2026-12-16)
 
 
