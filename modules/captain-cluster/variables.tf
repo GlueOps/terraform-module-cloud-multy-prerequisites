@@ -77,6 +77,12 @@ variable "cluster_environments" {
     }), null)
     argocd_rbac_policies = string
     provider_credentials = optional(map(any), null)
+    # OpenBao URL, for callers that store the gluekube_tfvars output there at gluekube_secret_path. Only changes
+    # the captain's README.
+    gluekube_openbao_address = optional(string, null)
+    # Set to false once everyone reads the values from OpenBao, to delete terraform/gluekube/.tfvars from the
+    # captain repository.
+    gluekube_commit_tfvars = optional(bool, true)
     waggle_credentials = optional(object({
       waggle_endpoint      = string
       waggle_api_key       = string
@@ -112,11 +118,23 @@ variable "cluster_environments" {
     condition     = alltrue([for env in var.cluster_environments : env.cluster_metadata == null || (env.cluster_metadata.cloud == "proxmox") == (env.cluster_metadata.calico_node_address_autodetection_v4 != null)])
     error_message = "cluster_metadata.calico_node_address_autodetection_v4 is required when cloud is \"proxmox\" and not accepted for any other cloud."
   }
+
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : env.gluekube_openbao_address == null || (env.kubeadm_cluster && nonsensitive(env.provider_credentials != null))])
+    error_message = "gluekube_openbao_address needs kubeadm_cluster = true and provider_credentials: without them there are no GlueKube values to store."
+  }
+
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : env.gluekube_commit_tfvars != null && (env.gluekube_commit_tfvars || env.gluekube_openbao_address != null)])
+    error_message = "gluekube_commit_tfvars = false needs gluekube_openbao_address: otherwise the captain has nowhere to read the GlueKube values from."
+  }
 }
 
 locals {
   environment_map      = { for env in var.cluster_environments : env.environment_name => env }
   cluster_environments = toset(keys(local.environment_map))
+
+  gluekube_secret_paths = { for name in keys(local.environment_map) : name => "${var.tenant.github_owner}/${var.tenant.parent_zone_name}/${name}/config" }
 }
 
 locals {

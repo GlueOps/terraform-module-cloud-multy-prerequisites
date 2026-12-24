@@ -1,7 +1,8 @@
 module "generate_gluekube_creds" {
   for_each = {
     for k, v in local.environment_map : k => v
-    if try(v.provider_credentials != null, false)
+    # The check is not secret, but it is marked sensitive when a credential is, and for_each rejects that.
+    if nonsensitive(try(v.provider_credentials != null, false))
   }
   source                     = "../gluekube/0.1.0"
   aws_access_key_id          = var.tenant_secrets.autoglue_iam.access_key_id

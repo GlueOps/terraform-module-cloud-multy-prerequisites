@@ -38,13 +38,36 @@ variable "codespace_version" {
   description = "codespace version"
 }
 
+variable "gluekube_openbao_address" {
+  type        = string
+  description = "OpenBao URL, if the GlueKube values are stored there"
+  default     = null
+}
+
+variable "gluekube_secret_path" {
+  type        = string
+  description = "path of the GlueKube values under the KV mount"
+  default     = ""
+}
+
+variable "gluekube_commit_tfvars" {
+  type        = bool
+  description = "whether the GlueKube values are also still in terraform/gluekube/.tfvars"
+  default     = true
+}
+
 data "local_file" "readme" {
   filename = "${path.module}/tenant-readme.md.tpl"
 }
 
 output "tenant_readme" {
-  value = replace(replace(replace(replace(replace(replace(replace(
+  value = replace(replace(replace(replace(replace(replace(replace(replace(
     data.local_file.readme.content,
+    "placeholder_gluekube_openbao", var.gluekube_openbao_address == null ? "" : templatefile("${path.module}/gluekube-openbao.md.tpl", {
+      address       = var.gluekube_openbao_address
+      path          = var.gluekube_secret_path
+      commit_tfvars = var.gluekube_commit_tfvars
+    })),
     "placeholder_github_owner", "${var.placeholder_github_owner}"),
     "placeholder_repo_name", "${var.repository_name}"),
     "placeholder_tenant_key", "${var.tenant_key}"),

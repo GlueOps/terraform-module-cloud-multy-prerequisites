@@ -31,6 +31,8 @@ module "captain_repository_files" {
     }, !each.value.kubeadm_cluster ? {} : {
     # Only the providers of the cluster's own GlueKube module, so tofu init has nothing to prune.
     "terraform/gluekube/.terraform.lock.hcl" = file("${path.module}/lockfiles/gluekube-${each.value.cluster_metadata.cloud}/terraform.lock.hcl")
+    }, !each.value.gluekube_commit_tfvars ? {} : {
+    "terraform/gluekube/.tfvars" = try(module.generate_gluekube_creds[each.value.environment_name].gluekube_tfvars, "")
     }, {
     "argocd.yaml"                                       = module.argocd_helm_values[each.value.environment_name].helm_values
     "platform.yaml"                                     = module.glueops_platform_helm_values[each.value.environment_name].helm_values
@@ -39,7 +41,6 @@ module "captain_repository_files" {
     "terraform/kubernetes/version_manifest.tf"          = local.version_manifest_tf
     "terraform/vault/configuration/version_manifest.tf" = local.version_manifest_tf
     "terraform/gluekube/version_manifest.tf"            = local.version_manifest_tf
-    "terraform/gluekube/.tfvars"                        = try(module.generate_gluekube_creds[each.value.environment_name].gluekube_tfvars, "")
     "terraform/gluekube/variables.tf"                   = try(module.generate_gluekube_creds[each.value.environment_name].gluekube_variables_tf, "")
     "VERSIONS/aws.yaml"                                 = module.tenant_cluster_versions[each.value.environment_name].tenant_cluster_versions
     "VERSIONS/glueops.yaml"                             = module.glueops_platform_versions[each.value.environment_name].platform_versions

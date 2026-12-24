@@ -30,7 +30,7 @@ The `.terraform.lock.hcl` files in `terraform/vault/configuration` and in your c
 
 The `version_manifest.tf` file in `terraform/kubernetes`, `terraform/vault/configuration` and `terraform/gluekube` is managed by your tenant repository too. It records the module and provider versions the folder applied in its state (`terraform_data.manifest`), so run `tofu init` again after it first appears or changes.
 
-<br /><br />
+placeholder_gluekube_openbao<br /><br />
 
 ## Upgrading from GitHub Actions (GlueKube and EKS clusters)
 
