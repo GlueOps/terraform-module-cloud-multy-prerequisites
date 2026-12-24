@@ -25,9 +25,10 @@ module "captain_repository_files" {
       calico_ctl_version         = local.calico_ctl_version
     })
     "terraform/kubernetes/.terraform.lock.hcl" = file("${path.module}/lockfiles/kubernetes/terraform.lock.hcl")
-    }, !each.value.kubeadm_cluster ? {} : {
+    }, each.value.cluster_metadata.cloud == "k3d" ? {} : {
     # file(), not templatefile(): the workflow is full of ${{ }}.
     ".github/workflows/captain-upgrade.yml" = file("${path.module}/templates/captain-upgrade.yml")
+    }, !each.value.kubeadm_cluster ? {} : {
     # Only the providers of the cluster's own GlueKube module, so tofu init has nothing to prune.
     "terraform/gluekube/.terraform.lock.hcl" = file("${path.module}/lockfiles/gluekube-${each.value.cluster_metadata.cloud}/terraform.lock.hcl")
     }, {

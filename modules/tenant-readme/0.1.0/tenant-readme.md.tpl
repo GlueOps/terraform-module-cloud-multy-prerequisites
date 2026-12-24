@@ -32,20 +32,24 @@ The `version_manifest.tf` file in `terraform/kubernetes`, `terraform/vault/confi
 
 <br /><br />
 
-## Upgrading from GitHub Actions (GlueKube clusters)
+## Upgrading from GitHub Actions (GlueKube and EKS clusters)
 
-GlueKube (kubeadm) clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`, and pick `gluekube` as the cluster type.
+GlueKube (kubeadm) and EKS clusters can be upgraded without a CDE: open **Actions** -> **Captain upgrade** -> **Run workflow** on `main`, and pick `gluekube` or `aws-eks` as the cluster type.
 It compares the cluster with the versions pinned in `VERSIONS/glueops.yaml`. The workflow comes from
 [GlueOps/github-actions-captain-upgrade](https://github.com/GlueOps/github-actions-captain-upgrade). Before your first
 upgrade, and after a failed or cancelled one, read [What to know](https://github.com/GlueOps/github-actions-captain-upgrade#what-to-know) in its README.
 
 * The mode is `diff` by default: the run log shows what an upgrade of `all` (or the chosen component) would change, and
   nothing is installed. The diff can contain credentials from the Helm values, so keep the captain repository private.
-* With mode `upgrade`, pick one component: `crds`, `argocd` or `platform`. The run shows its diff and opens an issue; whoever
+* With mode `upgrade`, pick one component: `crds`, `argocd`, `platform`, or on EKS, `calico`. The run shows its diff and opens an issue; whoever
   started the run comments `approve` or `deny` there before it times out. Nothing changes on the cluster before that.
 * Wait for a running tenant apply to finish first: it writes the pins and values one file at a time.
-* It needs the `AUTOGLUE_API_KEY` secret (an AutoGlue API key that can see this cluster's organization) and the
+* GlueKube needs the `AUTOGLUE_API_KEY` secret (an AutoGlue API key that can see this cluster's organization) and the
   `AUTOGLUE_ENDPOINT` variable (the AutoGlue API URL, `https://<host>/api/v1`), set in the captain organization or repository.
+* EKS needs `region`, `iam_role_to_assume` and `iam_role_external_id` (EKS module v0.57.0 or newer) in
+  `terraform/kubernetes/main.tf` on `main`, and a role for this
+  repository in the AWS hub account. See [EKS captains](https://github.com/GlueOps/github-actions-captain-upgrade#eks-captains), and
+  [Calico](https://github.com/GlueOps/github-actions-captain-upgrade#calico) before you upgrade it.
 * For a first install, use the steps below.
 
 <br /><br />
