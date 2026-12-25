@@ -36,7 +36,7 @@ Everything runs in Docker. There is no unit-test suite; changes are verified wit
 
 - Captain lock files are pre-generated here and multy-managed (overwritten on every apply). Every captain gets the
   vault-configuration lock, plus only the lock of the module its `cluster_metadata.cloud` uses (`eks`: kubernetes;
-  `aws`, `hetzner`, `proxmox`: its own gluekube stand-in; `k3d`: neither), so `tofu init` has nothing to prune. The
+  `aws`, `hetzner`, `incus`, `proxmox`: its own gluekube stand-in; `k3d`: neither), so `tofu init` has nothing to prune. The
   other gluekube files are written to every captain.
 - Provider versions are pinned exactly inside the modules (EKS, vault-configuration, GlueKube); captains get no `provider_versions.tf`.
 - Locks cover linux/darwin/windows on amd64, arm64 and 386, plus linux_arm (the platforms every locked provider publishes).
