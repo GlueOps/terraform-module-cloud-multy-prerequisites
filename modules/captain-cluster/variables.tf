@@ -112,6 +112,12 @@ variable "cluster_environments" {
     condition     = alltrue([for env in var.cluster_environments : env.cluster_metadata == null || (env.cluster_metadata.cloud == "proxmox") == (env.cluster_metadata.calico_node_address_autodetection_v4 != null)])
     error_message = "cluster_metadata.calico_node_address_autodetection_v4 is required when cloud is \"proxmox\" and not accepted for any other cloud."
   }
+
+  # Without it, terraform/gluekube/.tfvars and variables.tf are written empty.
+  validation {
+    condition     = alltrue([for env in var.cluster_environments : try(env.cluster_metadata.cloud, null) != "incus" || env.provider_credentials != null])
+    error_message = "provider_credentials is required when cluster_metadata.cloud is \"incus\": { name = \"incus\", endpoint = \"https://<host>:8443\", config_dir = \"./incus\" }."
+  }
 }
 
 locals {
