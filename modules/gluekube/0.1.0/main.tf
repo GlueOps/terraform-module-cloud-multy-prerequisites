@@ -76,6 +76,15 @@ variable "autoglue_credentials_id" {
   description = "autoglue credentials_id"
 }
 
+variable "calico_config" {
+  description = "Calico network settings for kubeadm (GlueKube) clusters. When set, written to the generated tfvars as calico_config; calico_node_address_autodetection_v4 is only for Proxmox and is left out when null. null omits calico_config."
+  type = object({
+    calico_network_calico_cidr           = string
+    calico_node_address_autodetection_v4 = optional(string)
+  })
+  default = null
+}
+
 variable "include_waggle_credentials" {
   description = "Whether to include waggle credentials in the generated files"
   type        = bool
@@ -116,12 +125,16 @@ output "gluekube_tfvars" {
     waggle_endpoint            = var.waggle_endpoint
     waggle_api_key             = var.waggle_api_key
     waggle_datacenter_id       = var.waggle_datacenter_id
+    # Leave unset fields out, so non-Proxmox captains don't get calico_node_address_autodetection_v4.
+    calico_config = var.calico_config == null ? null : { for k, v in var.calico_config : k => v if v != null }
   })
   sensitive = true
 }
 
 output "gluekube_variables_tf" {
   value = templatefile("${path.module}/variables.tf.tpl", {
-    include_waggle_credentials = var.include_waggle_credentials
+    include_waggle_credentials         = var.include_waggle_credentials
+    include_calico_config              = var.calico_config != null
+    include_node_address_autodetection = try(var.calico_config.calico_node_address_autodetection_v4 != null, false)
   })
 }

@@ -4,6 +4,8 @@ resource "github_repository" "captain_repo" {
   name       = var.repository_name
   visibility = "private"
   auto_init  = true
+  # The provider sends false when this is unset; the captain upgrade workflow needs issues for its approvals.
+  has_issues = true
   # Deprecated in github provider >= 6.x in favour of the
   # github_repository_vulnerability_alerts resource, but it must stay declared:
   # the attribute only became Optional+Computed late in 6.x, so on the older

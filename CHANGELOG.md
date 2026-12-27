@@ -1,5 +1,94 @@
 # Changelog
 
+## [0.101.1](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.101.0...v0.101.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* store captain lock files without a leading dot ([#829](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/829)) ([7b67116](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/7b67116f6522a2c48896ad66cb59fc427eb39cf4))
+
+## [0.101.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.100.0...v0.101.0) (2026-12-16)
+
+
+### Features
+
+* **captain-cluster:** add cluster_metadata for calico network config ([#824](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/824)) ([c6ffa9c](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/c6ffa9c5e994960dd6e1e7e6427d59cddc4d6adc))
+
+## [0.100.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.99.0...v0.100.0) (2026-12-10)
+
+
+### Features
+
+* **captain-cluster:** commit provider lock files to captain repos ([#813](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/813)) ([54e43e7](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/54e43e72cdc439a6eee8d3273141d3802a90b91d))
+* **deps:** update dependency glueops/codespaces to v0.171.0 ([#811](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/811)) ([d76b254](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/d76b254600cfe0c4636852caa31199a9e51e34af))
+
+## [0.99.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.98.1...v0.99.0) (2026-12-08)
+
+
+### Features
+
+* **deps:** update dependency glueops/codespaces to v0.169.0 ([#777](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/777)) ([657cdb8](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/657cdb880a9ddeafa0c700cb545f4933d299ce98))
+* **deps:** update dependency glueops/platform-helm-chart-platform to v0.86.0 ([#773](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/773)) ([e7b94e1](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/e7b94e1685c87de38d1d2260e9c6327484dc5e66))
+
+
+### Dependencies
+
+* update dependency glueops/platform-crds to v0.1.8 ([#809](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/809)) ([975a26f](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/975a26fb6b6b16f155cadb9a5c63974b9e49fe02))
+
+## [0.98.1](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.98.0...v0.98.1) (2026-11-19)
+
+
+### Miscellaneous Chores
+
+* **renovate:** open separate patch PRs for pinned versions ([#783](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/783)) ([82d4f9e](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/82d4f9ee42b6325ceb205f65f2d093cdeeef4d66))
+
+
+### Dependencies
+
+* update dependency glueops/platform-helm-chart-platform to v0.83.1 ([#786](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/786)) ([41522c7](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/41522c74ed15f22e350a6c626932b10598aaf958))
+
+## [0.98.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.97.0...v0.98.0) (2026-11-03)
+
+
+### Features
+
+* **deps:** update dependency aws-ebs-csi-driver to v1.67.2-eksbuild.1 ([#766](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/766)) ([bd6c443](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/bd6c4430689e1f078440acdd5064e93d8a447561))
+* **deps:** update dependency glueops/codespaces to v0.164.0 ([#770](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/770)) ([4da2a06](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/4da2a068561e983f546726f9323923603213deef))
+* update platform to v0.83.0, platform-crds to v0.1.6, Argo CD to v3.4.13 and EKS (module v0.55.0, AMI 1.35.9-20261031) ([#772](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/772)) ([7e26902](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/7e2690218473ded9624c8c98b36f7c84f823f826))
+
+
+### Dependencies
+
+* update dependency coredns to v1.14.7-eksbuild.22 ([#764](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/764)) ([f4b2639](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/f4b2639dbdce8dc215f73958b8dbb607099f3976))
+* update dependency kube-proxy to v1.35.3-eksbuild.62 ([#765](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/765)) ([e9830b2](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/e9830b27b1f40c32b52c5d187e209b19ae5bc223))
+
+## [0.97.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.96.0...v0.97.0) (2026-10-27)
+
+
+### Features
+
+* update glueops/platform-helm-chart-platform to v0.82.0 #minor ([#767](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/767)) ([699ff62](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/699ff625faa9605ed638e96bc564bb9b57dbea1a))
+
+## [0.96.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.95.0...v0.96.0) (2026-10-21)
+
+
+### Features
+
+* update glueops/platform-helm-chart-platform to v0.81.0 #minor ([#762](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/762)) ([e846612](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/e8466125ee976d77f2d7fe3921a64ac03fd53831))
+
+## [0.95.0](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.94.2...v0.95.0) (2026-10-16)
+
+
+### Features
+
+* updating eks addons for 1.35.X support ([#759](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/759)) ([901779c](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/901779cabfccd9f7c80fcee60e851a16a423baff))
+
+
+### Bug Fixes
+
+* point the tenant README's docs link at docs.glueops.dev ([#757](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/757)) ([0ea4d19](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/0ea4d195063d11afe188ccf91139418377f2b64f))
+* renovatebot comments for aws/eks addons ([#760](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/issues/760)) ([67b3eae](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/commit/67b3eae4ec6d92d6f1a0959a50902721584b0bce))
+
 ## [0.94.2](https://github.com/GlueOps/terraform-module-cloud-multy-prerequisites/compare/v0.94.1...v0.94.2) (2026-09-29)
 
 

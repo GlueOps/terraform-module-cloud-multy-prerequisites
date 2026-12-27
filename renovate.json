@@ -1,8 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Repo-local managers for the platform version pins. The org preset's managers are anchored on the pre-split root files (variables.tf, generate-helm-values.tf) and no longer match anything here since the v0.88.0 split into modules/. separateMinorPatch/separateMultipleMinor are disabled so each pin gets one PR targeting the highest available version instead of one PR per intermediate minor/patch.",
-  "separateMinorPatch": false,
+  "description": "Repo-local managers for the platform version pins. The org preset's managers are anchored on the pre-split root files (variables.tf, generate-helm-values.tf) and no longer match anything here since the v0.88.0 split into modules/. separateMinorPatch is enabled so a pin gets a patch PR for its current minor (e.g. a hotfix release) alongside the PR for the highest available version. separateMultipleMinor stays disabled, so there is no PR per intermediate minor.",
+  "separateMinorPatch": true,
   "separateMultipleMinor": false,
+  "github-actions": {
+    "managerFilePatterns": [
+      "/^modules/captain-cluster/templates/captain-upgrade\\.yml$/"
+    ]
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -10,7 +15,10 @@
         "codespace_version.* = \"v?(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s*"
       ],
       "depNameTemplate": "glueops/codespaces",
-      "datasourceTemplate": "github-tags",
+      "packageNameTemplate": "ghcr.io/glueops/codespaces",
+      "datasourceTemplate": "docker",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)-slim$",
+      "versioningTemplate": "semver",
       "managerFilePatterns": [
         "/^modules/captain-cluster/platform-versions\\.tf$/"
       ]
@@ -104,6 +112,29 @@
       "managerFilePatterns": [
         "/^modules/captain-cluster/generate-helm-values\\.tf$/"
       ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "codespace_version is looked up by its published slim image (<version>-slim, which captain upgrades run), because the git tag exists before the images do. pinDigests must stay off: Renovate would look up a digest for the version without -slim, find none, and silently drop the update.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/glueops/codespaces"
+      ],
+      "pinDigests": false
+    },
+    {
+      "description": "Stand-ins under modules/captain-cluster/lockfiles may temporarily pin a module to an unreleased commit SHA. Renovate reads such a ref as a version and would propose an older release tag, so skip those until they're tags.",
+      "matchManagers": [
+        "terraform"
+      ],
+      "matchFileNames": [
+        "modules/captain-cluster/lockfiles/**"
+      ],
+      "matchCurrentValue": "/^[0-9a-f]{40}$/",
+      "enabled": false
     }
   ]
 }
