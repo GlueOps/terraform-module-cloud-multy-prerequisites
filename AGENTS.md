@@ -31,6 +31,7 @@ Everything runs in Docker. There is no unit-test suite; changes are verified wit
 - Changing a captain-repo file changes every captain on its next tenant apply; call that out in the PR.
 - Bumping a module ref under `lockfiles/` (or a provider pin in those modules) needs regenerated lock files; `provider-lock.yml` pushes them to the PR. Captains must bump their own `terraform/kubernetes` and `terraform/gluekube` `main.tf` to the same tag: see "Bumping a module or provider pin" in `modules/captain-cluster/docs/.header.md`.
 - Never release with a commit-SHA module ref under `lockfiles/`: module PRs are squash-merged and their branches deleted, so the commit stops resolving. Switch to release tags first.
+- Before merging an update of the Argo CD panel (`otel_extension_version`), run `scripts/verify-release.sh` from GlueOps/argo-cd-ui-extention and check that it says OK.
 
 ## Decisions
 

@@ -112,6 +112,17 @@
       "managerFilePatterns": [
         "/^modules/captain-cluster/generate-helm-values\\.tf$/"
       ]
+    },
+    {
+      "customType": "regex",
+      "matchStrings": [
+        "otel_extension_version.* = \"v?(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "depNameTemplate": "glueops/argo-cd-ui-extention",
+      "datasourceTemplate": "github-releases",
+      "managerFilePatterns": [
+        "/^modules/captain-cluster/platform-versions\\.tf$/"
+      ]
     }
   ],
   "packageRules": [

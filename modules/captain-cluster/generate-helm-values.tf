@@ -101,13 +101,14 @@ module "glueops_platform_helm_values" {
 }
 
 module "argocd_helm_values" {
-  for_each             = local.environment_map
-  source               = "git::https://github.com/GlueOps/docs-argocd.git?ref=v0.23.1"
-  tenant_key           = var.tenant.tenant_key
-  cluster_environment  = each.value.environment_name
-  client_secret        = random_password.dex_argocd_client_secret[each.value.environment_name].result
-  glueops_root_domain  = var.tenant.management_tenant_dns_zone_name
-  argocd_rbac_policies = each.value.argocd_rbac_policies
-  argocd_app_version   = local.argocd_app_version
-  gatekeeper_tag       = local.gatekeeper_tag
+  for_each               = local.environment_map
+  source                 = "git::https://github.com/GlueOps/docs-argocd.git?ref=v0.24.0"
+  tenant_key             = var.tenant.tenant_key
+  cluster_environment    = each.value.environment_name
+  client_secret          = random_password.dex_argocd_client_secret[each.value.environment_name].result
+  glueops_root_domain    = var.tenant.management_tenant_dns_zone_name
+  argocd_rbac_policies   = each.value.argocd_rbac_policies
+  argocd_app_version     = local.argocd_app_version
+  gatekeeper_tag         = local.gatekeeper_tag
+  otel_extension_version = local.otel_extension_version
 }
