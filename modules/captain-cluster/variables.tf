@@ -95,6 +95,69 @@ variable "cluster_environments" {
       waggle_api_key       = string
       waggle_datacenter_id = string
     }), null)
+    # CPU and memory per container of the monitoring stack, per replica. Set only what differs, such as
+    #   monitoring_resources = { prometheus = { server = { memory_request = "4Gi", memory_limit = "8Gi" } } }
+    # Defaults: `monitoring_resources` in https://github.com/GlueOps/k8s-monitoring-helm/blob/main/apps/values.yaml
+    monitoring_resources = optional(object({
+      prometheus = optional(object({
+        server             = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        thanos_sidecar     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        alertmanager       = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        config_reloader    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        operator           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        kube_state_metrics = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        node_exporter      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      thanos = optional(object({
+        query         = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        compactor     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        store_gateway = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      grafana = optional(object({
+        admin             = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        dev               = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        dashboard_sidecar = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      loki = optional(object({
+        distributor      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        ingester         = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        pattern_ingester = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        querier          = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        query_frontend   = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        query_scheduler  = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        index_gateway    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        compactor        = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        ruler            = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        gateway          = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        gateway_exporter = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        canary           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        chunks_cache     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        results_cache    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        cache_exporter   = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        alert_controller = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      tempo = optional(object({
+        distributor       = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        block_builder     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        live_store        = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        metrics_generator = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        querier           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        query_frontend    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        backend_scheduler = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        backend_worker    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        gateway           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        cache             = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      kafka = optional(object({
+        broker          = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        restart_clients = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      otel = optional(object({
+        collector      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        operator       = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        ip_agg_streams = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+    }))
   }))
   nullable = false
 

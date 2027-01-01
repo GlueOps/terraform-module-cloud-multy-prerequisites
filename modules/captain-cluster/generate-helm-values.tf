@@ -64,6 +64,7 @@ module "glueops_platform_helm_values" {
   loki_storage                               = each.value.loki_storage
   thanos_storage                             = each.value.thanos_storage
   tempo_storage                              = each.value.tempo_storage
+  monitoring_resources                       = each.value.monitoring_resources
   certmanager_aws_access_key                 = aws_iam_access_key.certmanager_v2[each.value.environment_name].id
   certmanager_aws_secret_key                 = aws_iam_access_key.certmanager_v2[each.value.environment_name].secret
   externaldns_aws_access_key                 = aws_iam_access_key.externaldns_v2[each.value.environment_name].id
