@@ -97,7 +97,8 @@ variable "cluster_environments" {
     }), null)
     # CPU and memory per container of the monitoring stack, per replica. Set only what differs, such as
     #   monitoring_resources = { prometheus = { server = { memory_request = "4Gi", memory_limit = "8Gi" } } }
-    # Keep each request at or below its limit, also when one of them is a default: a mistake there deletes the running Prometheus.
+    # Keep each request at or below its limit, also when one of them is a default. Kubernetes rejects the pod otherwise, and for
+    # Prometheus and Alertmanager the running ones are then deleted.
     # Defaults: `monitoring_resources` in https://github.com/GlueOps/k8s-monitoring-helm/blob/main/apps/values.yaml
     monitoring_resources = optional(object({
       prometheus = optional(object({
