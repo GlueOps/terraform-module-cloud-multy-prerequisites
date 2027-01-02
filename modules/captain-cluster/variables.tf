@@ -46,14 +46,13 @@ variable "tenant_secrets" {
 
 
 variable "cluster_environments" {
-  description = "Full definition of each cluster environment: name, GitHub OAuth/App credentials for dex and the tenant org, ingress/traefik/nginx toggles, storage sizing, vault policy mappings, argocd RBAC, and optional gluekube provider/waggle credentials. Migrated tenants pass a single-element list per module instantiation."
+  description = "Full definition of each cluster environment: name, GitHub OAuth/App credentials for dex and the tenant org, ingress/traefik/nginx toggles, storage sizing, object-storage config for the monitoring stack (loki_storage / thanos_storage / tempo_storage as YAML strings), vault policy mappings, argocd RBAC, and optional gluekube provider/waggle credentials. Migrated tenants pass a single-element list per module instantiation."
   type = list(object({
     environment_name                        = string
     host_network_enabled                    = bool
     traefik_enable_internal_lb              = optional(bool, false)
     traefik_enable_public_lb                = optional(bool, true)
     nginx_enable_public_lb                  = optional(bool, true)
-    prometheus_volume_claim_storage_request = optional(string, "50")
     vault_data_storage                      = optional(string, "10")
     nginx_controller_replica_count          = optional(string, "2")
     traefik_internal_lb_deployment_replicas = optional(string, "2")
@@ -75,6 +74,20 @@ variable "cluster_environments" {
       calico_network_calico_cidr           = optional(string) # required unless cloud = "k3d"
       calico_node_address_autodetection_v4 = optional(string) # proxmox only, and required there
     }), null)
+    # Object storage for the monitoring stack (GlueOps/k8s-monitoring-helm via the platform chart). Each is a YAML
+    # document at any indentation (the platform chart normalises it); credentials for a bucket you provision outside
+    # this module (e.g. Hetzner Object Storage). Shapes:
+    #   loki_storage:   https://grafana.com/docs/loki/latest/configure/#storage_config
+    #                   bucketNames: {chunks, ruler, admin}, type: s3, s3: {s3, endpoint, region, accessKeyId, secretAccessKey, s3ForcePathStyle, insecure}
+    #   thanos_storage: https://thanos.io/tip/thanos/storage.md/
+    #                   type: s3, config: {bucket, endpoint, access_key, secret_key}
+    #   tempo_storage:  https://grafana.com/docs/tempo/latest/configuration/#storage
+    #                   backend: s3, s3: {bucket, endpoint, access_key, secret_key, insecure}
+    # The strings go through yamldecode (YAML 1.2): quote any scalar that could read as a number or boolean
+    # (a bucket "0123" becomes 123, "1e5" becomes 100000, "no" becomes false).
+    loki_storage         = string
+    thanos_storage       = string
+    tempo_storage        = string
     argocd_rbac_policies = string
     provider_credentials = optional(map(any), null)
     waggle_credentials = optional(object({
@@ -82,6 +95,71 @@ variable "cluster_environments" {
       waggle_api_key       = string
       waggle_datacenter_id = string
     }), null)
+    # CPU and memory per container of the monitoring stack, per replica. Set only what differs, such as
+    #   monitoring_resources = { prometheus = { server = { memory_request = "4Gi", memory_limit = "8Gi" } } }
+    # Keep each request at or below its limit, also when one of them is a default. Kubernetes rejects the pod otherwise, and for
+    # Prometheus and Alertmanager the chart does not render (memory) or the running pods are deleted (CPU).
+    # Defaults: `monitoring_resources` in https://github.com/GlueOps/k8s-monitoring-helm/blob/main/apps/values.yaml
+    monitoring_resources = optional(object({
+      prometheus = optional(object({
+        server             = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        thanos_sidecar     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        alertmanager       = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        config_reloader    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        operator           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        kube_state_metrics = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        node_exporter      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      thanos = optional(object({
+        query         = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        compactor     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        store_gateway = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      grafana = optional(object({
+        admin             = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        dev               = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        dashboard_sidecar = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      loki = optional(object({
+        distributor      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        ingester         = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        pattern_ingester = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        querier          = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        query_frontend   = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        query_scheduler  = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        index_gateway    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        compactor        = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        ruler            = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        gateway          = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        gateway_exporter = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        canary           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        chunks_cache     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        results_cache    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        cache_exporter   = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        rules_sidecar    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      tempo = optional(object({
+        distributor       = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        block_builder     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        live_store        = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        metrics_generator = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        querier           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        query_frontend    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        backend_scheduler = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        backend_worker    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        gateway           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        cache             = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      kafka = optional(object({
+        broker          = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        restart_clients = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+      otel = optional(object({
+        collector      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        operator       = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        ip_agg_streams = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+      }))
+    }))
   }))
   nullable = false
 
@@ -111,6 +189,22 @@ variable "cluster_environments" {
   validation {
     condition     = alltrue([for env in var.cluster_environments : env.cluster_metadata == null || (env.cluster_metadata.cloud == "proxmox") == (env.cluster_metadata.calico_node_address_autodetection_v4 != null)])
     error_message = "cluster_metadata.calico_node_address_autodetection_v4 is required when cloud is \"proxmox\" and not accepted for any other cloud."
+  }
+
+  # The three storage strings must be non-empty YAML mappings: a list, a bare scalar, an empty string or invalid YAML
+  # would otherwise either fail deep inside the platform chart module with a message that names no field, or be
+  # accepted silently and land as `storage: [...]` in platform.yaml. The messages never echo the value (it holds keys).
+  validation {
+    condition     = alltrue([for e in var.cluster_environments : try(length(keys(yamldecode(e.loki_storage))) > 0, false)])
+    error_message = "cluster_environments[*].loki_storage must be a non-empty YAML mapping (bucketNames / type / s3); it is empty, not valid YAML, or a list/scalar."
+  }
+  validation {
+    condition     = alltrue([for e in var.cluster_environments : try(length(keys(yamldecode(e.thanos_storage))) > 0, false)])
+    error_message = "cluster_environments[*].thanos_storage must be a non-empty YAML mapping (type / config); it is empty, not valid YAML, or a list/scalar."
+  }
+  validation {
+    condition     = alltrue([for e in var.cluster_environments : try(length(keys(yamldecode(e.tempo_storage))) > 0, false)])
+    error_message = "cluster_environments[*].tempo_storage must be a non-empty YAML mapping (backend / s3); it is empty, not valid YAML, or a list/scalar."
   }
 }
 
