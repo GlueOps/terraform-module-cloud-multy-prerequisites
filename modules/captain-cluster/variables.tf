@@ -96,14 +96,12 @@ variable "cluster_environments" {
       waggle_datacenter_id = string
     }), null)
     # CPU and memory per container of the monitoring stack, per replica. Set only what differs, such as
-    #   monitoring_resources = { prometheus = { server = { memory_request = "4Gi", memory_limit = "8Gi" } } }
+    #   monitoring_resources = { thanos = { receive = { memory_request = "4Gi", memory_limit = "8Gi" } } }
     # Keep each request at or below its limit, also when one of them is a default. Kubernetes rejects the pod otherwise, and for
-    # Prometheus and Alertmanager the chart does not render (memory) or the running pods are deleted (CPU).
+    # Alertmanager and the Thanos Ruler the chart does not render (memory) or the running pods are deleted (CPU).
     # Defaults: `monitoring_resources` in https://github.com/GlueOps/k8s-monitoring-helm/blob/main/apps/values.yaml
     monitoring_resources = optional(object({
       prometheus = optional(object({
-        server             = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
-        thanos_sidecar     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
         alertmanager       = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
         config_reloader    = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
         operator           = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
@@ -111,9 +109,12 @@ variable "cluster_environments" {
         node_exporter      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
       }))
       thanos = optional(object({
-        query         = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
-        compactor     = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
-        store_gateway = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        query          = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        compactor      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        store_gateway  = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        receive        = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        receive_router = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        ruler          = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
       }))
       grafana = optional(object({
         admin             = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
@@ -155,9 +156,10 @@ variable "cluster_environments" {
         restart_clients = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
       }))
       otel = optional(object({
-        collector      = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
-        operator       = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
-        ip_agg_streams = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        collector        = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        operator         = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        ip_agg_streams   = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
+        target_allocator = optional(object({ cpu_request = optional(string), cpu_limit = optional(string), memory_request = optional(string), memory_limit = optional(string) }))
       }))
     }))
   }))
